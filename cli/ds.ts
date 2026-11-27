@@ -1,10 +1,13 @@
+import { readFileSync } from "node:fs";
 import config from "../ds.config";
 import { formatReport, resolveTargets, runCheck } from "../checks";
 import { runVisualCheck } from "../checks/visual";
+import { runHook } from "./hook";
 import { getComponentDoc } from "./lib/docs";
 import { formatExports, formatTokens, type TextResult } from "./lib/format";
 import { listTemplates, scaffold } from "./lib/scaffold";
 import { PAGES_DIR, PLAYGROUND_DIR } from "./lib/paths";
+import { init } from "./lib/init";
 import { formatSearch } from "./lib/search";
 
 
@@ -17,6 +20,9 @@ const USAGE = `Usage: ds <command>
   ds add <${listTemplates().join("|")}> <name>          Create a starting file in ${PAGES_DIR}/
   ds check [path...] [--visual]    Type-check, lint and audit files (default: ${PLAYGROUND_DIR}/)
                                      --visual also renders each page in a browser and saves a screenshot
+  ds init [dir] [--mcp]            Set up AGENTS.md, skills and the edit hook in a repo (default: .)
+  ds hook                          Run ds check on the file in a PostToolUse hook payload on stdin
+  ds mcp                           Start the MCP server on stdio
 
 Run it through pnpm: pnpm ds <command>`;
 
@@ -77,6 +83,24 @@ async function main(args: string[]): Promise<void> {
     }
     console.log(formatReport(violations, files.length));
     process.exit(violations.length === 0 ? 0 : 1);
+  }
+
+  if (command === "init") {
+    print(init(rest.find((arg) => !arg.startsWith("--")) ?? ".", { mcp: rest.includes("--mcp") }));
+    return;
+  }
+
+  if (command === "hook") {
+    const { exitCode, report } = await runHook(readFileSync(0, "utf8"));
+    if (report) console.error(report);
+    process.exit(exitCode);
+  }
+
+  if (command === "mcp") {
+    const { createServer } = await import("../mcp/server");
+    const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
+    await createServer().connect(new StdioServerTransport());
+    return;
   }
 
   fail(USAGE, command === undefined || command === "help" || command === "--help" ? 0 : 2);

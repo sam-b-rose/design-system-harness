@@ -125,6 +125,8 @@ Read these as single runs, not rates: agents are not deterministic, and five tas
 
 ## What this example leaves out
 
+- **Packaging for consumers.** `ds init` prototypes setting up another repo: it adds a marked rules block to that repo's `AGENTS.md`, copies the skills to `.claude/skills/`, and adds the edit hook (`ds hook`) and, with `--mcp`, the MCP server (`ds mcp`). Running it again refreshes them. It is not published as a package yet, and `ds check` still targets this repo's `playground/`.
+
 - **Visual regression.** `--visual` catches pages that break, not pages that look wrong. It does not compare screenshots against a reference.
 - **Composition and journey rules.** The rules cover single components. Rules for how components combine into templates and flows have no format here yet.
 - **An LLM grader.** Intent checks are deterministic matches on JSX. They can't judge copy or visual hierarchy.
@@ -140,6 +142,7 @@ Read these as single runs, not rates: agents are not deterministic, and five tas
 | `pnpm ds add <page\|form> <name>` | Creates a starting file in `playground/src/pages/` |
 | `pnpm ds check [path...] [--visual]` | Runs the tier 1 checks on `playground/` or the given paths |
 | `pnpm mcp` | Starts the read-only MCP server on stdio |
+| `pnpm ds init [dir] [--mcp]` | Adds the `AGENTS.md` rules block, skills, edit hook and optionally `.mcp.json` to a repo (prototype) |
 | `pnpm docs:build` / `pnpm docs:check` | Compiles the generated docs / fails if they are out of date |
 | `pnpm test` | Tests the checks, the guardrail fixtures, rule IDs, the CLI, the MCP server, the hook and the agent-facing files |
 | `pnpm typecheck` / `pnpm lint` | `tsc --noEmit` over the repo / `ds check` on `playground/` |
