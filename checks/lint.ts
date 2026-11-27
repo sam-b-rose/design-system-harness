@@ -1,6 +1,6 @@
 import parser from "@typescript-eslint/parser";
 import { ESLint } from "eslint";
-import { root } from "../cli/lib/paths";
+import { projectRoot } from "../cli/lib/project";
 import { onePrimaryButton } from "./audit/one-primary-button";
 import { textfieldLabel } from "./audit/textfield-label";
 import { scanCss } from "./css-raw-values";
@@ -35,7 +35,7 @@ export async function lintFiles(files: string[]): Promise<LintFinding[]> {
   const stylesheets = files.filter((file) => file.endsWith(".css"));
 
   const eslint = new ESLint({
-    cwd: root,
+    cwd: projectRoot,
     overrideConfigFile: true,
     allowInlineConfig: false,
     overrideConfig: [

@@ -1,5 +1,6 @@
 export interface DsConfig {
   alias: string;
+  include: string[];
   layoutComponent: string;
   knownHallucinations: Record<string, string>;
   agent: {
@@ -11,6 +12,7 @@ export interface DsConfig {
 
 const config: DsConfig = {
   alias: "@ds",
+  include: ["playground"],
   layoutComponent: "Stack",
   knownHallucinations: {
     Box: "Stack",

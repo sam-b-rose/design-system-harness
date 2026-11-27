@@ -7,6 +7,7 @@ export const BLOCK_BEGIN = "<!-- ds:begin -->";
 export const BLOCK_END = "<!-- ds:end -->";
 export const HOOK_COMMAND = "pnpm -s ds hook";
 export const MCP_SERVER_NAME = "design-system";
+export const DEFAULT_PROJECT_CONFIG = 'export default { include: ["src"] };\n';
 const SKILLS = ["build-ui", "review-ui"];
 const SKILLS_DIR = ".claude/skills";
 
@@ -49,6 +50,9 @@ export function init(targetDir: string, options: { mcp?: boolean } = {}): TextRe
   const target = resolve(targetDir);
   if (!existsSync(target)) return { ok: false, message: `Directory not found: ${targetDir}` };
 
+  const configFile = join(target, "ds.config.ts");
+  if (!existsSync(configFile)) writeText(configFile, DEFAULT_PROJECT_CONFIG);
+
   const agentsFile = join(target, "AGENTS.md");
   writeText(agentsFile, upsertBlock(readText(agentsFile), agentsBlock()));
 
@@ -82,6 +86,7 @@ export function init(targetDir: string, options: { mcp?: boolean } = {}): TextRe
     text: [
       `Set up the design system harness in ${target}:`,
       "",
+      "  ds.config.ts              folders ds check and the hook cover (created once, yours to edit)",
       "  AGENTS.md                 rules block between ds:begin and ds:end",
       ...SKILLS.map((skill) => `  ${SKILLS_DIR}/${skill}/`.padEnd(28) + "skill"),
       "  .claude/settings.json     PostToolUse hook that runs ds check on edits",

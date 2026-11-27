@@ -125,7 +125,7 @@ Read these as single runs, not rates: agents are not deterministic, and five tas
 
 ## What this example leaves out
 
-- **Packaging for consumers.** `ds init` prototypes setting up another repo: it adds a marked rules block to that repo's `AGENTS.md`, copies the skills to `.claude/skills/`, and adds the edit hook (`ds hook`) and, with `--mcp`, the MCP server (`ds mcp`). Running it again refreshes them. It is not published as a package yet, and `ds check` still targets this repo's `playground/`.
+- **Packaging for consumers.** `ds init` prototypes setting up another repo: it adds a marked rules block to that repo's `AGENTS.md`, copies the skills to `.claude/skills/`, and adds the edit hook (`ds hook`) and, with `--mcp`, the MCP server (`ds mcp`). Running it again refreshes them. It also writes a `ds.config.ts` whose `include` sets the folders `ds check` and the hook cover. `ds check` runs from the current directory and type-checks each file with its nearest `tsconfig.json`. It is not published as a package yet, and `--visual` still targets this repo's `playground/`.
 
 - **Visual regression.** `--visual` catches pages that break, not pages that look wrong. It does not compare screenshots against a reference.
 - **Composition and journey rules.** The rules cover single components. Rules for how components combine into templates and flows have no format here yet.

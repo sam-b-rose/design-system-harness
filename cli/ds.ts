@@ -6,7 +6,8 @@ import { runHook } from "./hook";
 import { getComponentDoc } from "./lib/docs";
 import { formatExports, formatTokens, type TextResult } from "./lib/format";
 import { listTemplates, scaffold } from "./lib/scaffold";
-import { PAGES_DIR, PLAYGROUND_DIR } from "./lib/paths";
+import { PAGES_DIR } from "./lib/paths";
+import { include } from "./lib/project";
 import { init } from "./lib/init";
 import { formatSearch } from "./lib/search";
 
@@ -18,7 +19,7 @@ const USAGE = `Usage: ds <command>
   ds exports                       List everything ${config.alias} exports
   ds tokens list [--category <c>]  List design tokens
   ds add <${listTemplates().join("|")}> <name>          Create a starting file in ${PAGES_DIR}/
-  ds check [path...] [--visual]    Type-check, lint and audit files (default: ${PLAYGROUND_DIR}/)
+  ds check [path...] [--visual]    Type-check, lint and audit files (default: ${include.join(", ")})
                                      --visual also renders each page in a browser and saves a screenshot
   ds init [dir] [--mcp]            Set up AGENTS.md, skills and the edit hook in a repo (default: .)
   ds hook                          Run ds check on the file in a PostToolUse hook payload on stdin

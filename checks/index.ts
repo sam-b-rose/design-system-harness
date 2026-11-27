@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
-import { PLAYGROUND_DIR, root } from "../cli/lib/paths";
+import { fromRoot } from "../cli/lib/paths";
+import { include, projectRoot } from "../cli/lib/project";
 import { loadCompilerOptions } from "../cli/lib/typescript";
 import { lintFiles } from "./lint";
 
@@ -26,11 +27,23 @@ function collectFiles(target: string): string[] {
   });
 }
 
+function groupByTsconfig(sources: string[]): Map<string, string[]> {
+  const groups = new Map<string, string[]>();
+  for (const file of sources) {
+    const configPath = ts.findConfigFile(dirname(file), ts.sys.fileExists) ?? fromRoot("tsconfig.json");
+    groups.set(configPath, [...(groups.get(configPath) ?? []), file]);
+  }
+  return groups;
+}
+
 function typecheck(files: string[]): Violation[] {
   const sources = files.filter((file) => /\.tsx?$/.test(file));
-  if (sources.length === 0) return [];
+  return [...groupByTsconfig(sources)].flatMap(([configPath, group]) => typecheckProject(group, configPath));
+}
+
+function typecheckProject(sources: string[], configPath: string): Violation[] {
   const checked = new Set(sources);
-  const program = ts.createProgram(sources, loadCompilerOptions());
+  const program = ts.createProgram(sources, loadCompilerOptions(configPath));
 
   return ts.getPreEmitDiagnostics(program).flatMap((diagnostic) => {
     const fileName = diagnostic.file && resolve(diagnostic.file.fileName);
@@ -49,8 +62,8 @@ function typecheck(files: string[]): Violation[] {
 }
 
 export function resolveTargets(targets: string[]): { files: string[]; missing: string[] } {
-  const requested = targets.length > 0 ? targets : [PLAYGROUND_DIR];
-  const absolute = requested.map((target) => resolve(root, target));
+  const requested = targets.length > 0 ? targets : include;
+  const absolute = requested.map((target) => resolve(projectRoot, target));
   return {
     files: absolute.filter(existsSync).flatMap(collectFiles),
     missing: requested.filter((_, index) => !existsSync(absolute[index])),
@@ -74,7 +87,7 @@ export function formatReport(violations: Violation[], fileCount: number): string
   }
   const blocks = violations.map(
     (violation) =>
-      `${relative(root, violation.file)}:${violation.line}:${violation.column}  ${violation.rule}\n  ${violation.message}`,
+      `${relative(projectRoot, violation.file)}:${violation.line}:${violation.column}  ${violation.rule}\n  ${violation.message}`,
   );
   const noun = violations.length === 1 ? "problem" : "problems";
   return `${blocks.join("\n\n")}\n\nds check failed: ${violations.length} ${noun}. Fix each one, then run \`ds check\` again.`;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { agentsBlock, BLOCK_BEGIN, HOOK_COMMAND, init, MCP_SERVER_NAME } from "../cli/lib/init";
+import { agentsBlock, BLOCK_BEGIN, DEFAULT_PROJECT_CONFIG, HOOK_COMMAND, init, MCP_SERVER_NAME } from "../cli/lib/init";
 import { fromRoot } from "../cli/lib/paths";
 
 const TEMP_DIR = fromRoot("tests/.tmp/init");
@@ -24,6 +24,7 @@ test("init sets up a fresh repo with the rules, skills and hook", () => {
   setup();
   try {
     assert.ok(init(TEMP_DIR).ok);
+    assert.equal(read("ds.config.ts"), DEFAULT_PROJECT_CONFIG);
     assert.equal(read("AGENTS.md"), `${agentsBlock()}\n`);
     assert.ok(existsSync(join(TEMP_DIR, ".claude/skills/build-ui/SKILL.md")));
     assert.ok(existsSync(join(TEMP_DIR, ".claude/skills/review-ui/SKILL.md")));
@@ -41,6 +42,7 @@ test("the AGENTS.md block links to the skills where init copies them", () => {
 
 test("init keeps the consumer's own content and is safe to run again", () => {
   setup({
+    "ds.config.ts": 'export default { include: ["app"] };\n',
     "AGENTS.md": "# Our app\n\nRun pnpm test before pushing.\n",
     ".claude/settings.json": JSON.stringify({ permissions: { allow: ["Bash(pnpm test)"] } }),
     ".mcp.json": JSON.stringify({ mcpServers: { other: { command: "other" } } }),
@@ -48,6 +50,8 @@ test("init keeps the consumer's own content and is safe to run again", () => {
   try {
     init(TEMP_DIR, { mcp: true });
     init(TEMP_DIR, { mcp: true });
+
+    assert.equal(read("ds.config.ts"), 'export default { include: ["app"] };\n');
 
     const agents = read("AGENTS.md");
     assert.ok(agents.startsWith("# Our app\n\nRun pnpm test before pushing.\n\n"));
