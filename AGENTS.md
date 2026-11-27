@@ -16,8 +16,9 @@ its `AGENTS.md`.
 
 ## Rules
 
-1. **Components use tokens.** Never write hex colors or px sizes in
-   `packages/ds/src/`. `pnpm ds tokens list` prints every token.
+1. **Examples follow the consumer rules.** The files in each component's
+   `examples/` are copied into its docs, and agents imitate them. They import
+   only from `@acme/ds` and use tokens, never hex colors or px sizes.
 2. **Do not edit generated files.** `packages/ds/docs/`, `packages/ds/data/`,
    `tokens.css` and the marked regions of the skill references come from
    `pnpm docs:build`. Edit the source and rebuild.
@@ -30,7 +31,7 @@ its `AGENTS.md`.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm ds check [path]` | Checks `packages/ds/src/` (see `ds.config.ts`), or a path |
+| `pnpm ds check [path]` | Checks the component examples (see `ds.config.ts`), or a path |
 | `pnpm ds tokens list` | Lists design tokens |
 | `pnpm docs:build` | Regenerates the docs and data in `packages/ds/` |
 | `pnpm docs:check` | Fails if a generated file is out of date |

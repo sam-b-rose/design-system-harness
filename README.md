@@ -44,7 +44,7 @@ src/pages/LoginForm.tsx:1:10  ds/no-unknown-imports
 
 `playground/` uses them the way any app would. It depends on both packages, and `pnpm ds init playground` wrote its `AGENTS.md`, `.claude/skills/`, edit hook and `ds.config.ts`. A test fails if those files fall behind what `ds init` writes. Neither package is published yet.
 
-The design system is checked the same way. At the root, `ds.config.ts` includes `packages/ds/src/components`, and the root edit hook runs `ds check` when a component changes. Component source skips the two rules that only make sense in an app, `ds/no-unknown-imports` and `ds/prefer-stack`. Component examples get every rule.
+The design system's examples are checked the same way. `docs:build` copies each component's `examples/` into its docs, so agents imitate them, and they import from `@acme/ds` like app code. At the root, `ds.config.ts` includes every `examples/` folder, and the root edit hook runs `ds check` when one changes. Component source is not checked with the consumer rules: components import each other by relative path and `Stack` is built from a `div`. Type-checking, `docs:check` and the guidance tests cover the source, and internal rules would belong in this repo's tooling, not in `@acme/ds-cli`.
 
 `scripts/`, `tests/` and `evals/` are tooling for the design system team and are never published.
 
@@ -160,12 +160,12 @@ Read these as single runs, not rates: agents are not deterministic, and five tas
 | `pnpm ds init [dir] [--mcp]` | Writes an app's `ds.config.ts`, `AGENTS.md` block, skills, edit hook and optionally `.mcp.json`. Rerun it to refresh them |
 | `pnpm docs:build` / `pnpm docs:check` | Compiles the generated docs / fails if they are out of date |
 | `pnpm test` | Tests the checks, the guardrail fixtures, rule IDs, the CLI, the MCP server, the hook and the agent-facing files |
-| `pnpm typecheck` / `pnpm lint` | `tsc --noEmit` over the repo and the playground / `ds check` on the design system and the playground |
+| `pnpm typecheck` / `pnpm lint` | `tsc --noEmit` over the repo and the playground / `ds check` on the component examples and the playground |
 | `pnpm evals [--no-harness] [--save-baseline] [--model <id>] [task...]` | Runs the tier 2 evals with a real agent |
 | `pnpm evals:compare [--model <id>] [task]` | Runs one task with and without the harness |
 | `pnpm dev` / `pnpm build` | Runs / builds the playground with Vite |
 
-The `ds` commands check and scaffold the current directory. Run them in `playground/` to use them as an app would, or at the root to check the design system.
+The `ds` commands check and scaffold the current directory. Run them in `playground/` to use them as an app would, or at the root to check the component examples.
 
 CI runs `docs:check`, `typecheck`, `lint` and `test`.
 

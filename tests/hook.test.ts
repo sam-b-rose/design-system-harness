@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { hookTarget, runHook } from "../packages/ds-cli/cli/hook";
 import { fromRoot } from "../scripts/repo";
 
-const TEMP_DIR = "packages/ds/src/components/.hook-test";
+const TEMP_DIR = "packages/ds/src/components/Stack/examples/.hook-test";
 
 function toolInput(filePath: string): string {
   return JSON.stringify({ tool_name: "Write", tool_input: { file_path: filePath } });

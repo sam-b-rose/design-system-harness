@@ -1,7 +1,6 @@
 import parser from "@typescript-eslint/parser";
-import { ESLint, type Linter } from "eslint";
-import { relative } from "node:path";
-import { fromDesignSystem, projectRoot } from "../cli/lib/paths";
+import { ESLint } from "eslint";
+import { projectRoot } from "../cli/lib/paths";
 import { onePrimaryButton } from "./audit/one-primary-button";
 import { textfieldLabel } from "./audit/textfield-label";
 import { scanCss } from "./css-raw-values";
@@ -31,20 +30,6 @@ export const audits = {
 const enable = (namespace: string, group: Record<string, unknown>) =>
   Object.keys(group).map((name) => [`${namespace}/${name}`, "error"]);
 
-export const CONSUMER_ONLY_RULES = ["ds/no-unknown-imports", "ds/prefer-stack"];
-
-function designSystemSourceOverride(): Linter.Config[] {
-  const source = relative(projectRoot, fromDesignSystem("src"));
-  if (source.startsWith("..")) return [];
-  return [
-    {
-      files: [`${source}/**/*.ts`, `${source}/**/*.tsx`],
-      ignores: [`${source}/**/examples/**`],
-      rules: Object.fromEntries(CONSUMER_ONLY_RULES.map((rule) => [rule, "off"])),
-    },
-  ];
-}
-
 export async function lintFiles(files: string[]): Promise<LintFinding[]> {
   const sources = files.filter((file) => /\.tsx?$/.test(file));
   const stylesheets = files.filter((file) => file.endsWith(".css"));
@@ -60,7 +45,6 @@ export async function lintFiles(files: string[]): Promise<LintFinding[]> {
         plugins: { ds: { rules }, audit: { rules: audits } },
         rules: Object.fromEntries([...enable("ds", rules), ...enable("audit", audits)]),
       },
-      ...designSystemSourceOverride(),
     ],
   });
 
