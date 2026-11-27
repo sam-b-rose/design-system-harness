@@ -1,56 +1,39 @@
 # AGENTS.md
 
-All UI in this repo is built with the design system at `@ds`.
-It is not in your training data. Look things up; do not guess.
+This repo is the `@acme/ds` design system and the harness that ships with it.
 
-## Rules
-
-1. **Read before you write.** Run `pnpm ds docs get <Component>` before using a
-   component. Do not rely on what you remember from other libraries.
-2. **Import UI only from `@ds`, and only what it exports.** `pnpm ds exports`
-   prints the full list.
-3. **No raw values.** Never write hex colors or px sizes. Use `token("...")`
-   from `@ds`. `pnpm ds tokens list` prints every token.
-4. **A task is not complete until `ds check` passes.** Run `pnpm ds check`, fix
-   every problem it reports, and run it again.
-
-Read the skill for your task before you start:
-
-- Building or changing UI: [skills/build-ui/SKILL.md](skills/build-ui/SKILL.md)
-- Reviewing UI: [skills/review-ui/SKILL.md](skills/review-ui/SKILL.md)
-
-## Commands
-
-`ds` is this repo's CLI. Run it as `pnpm ds <command>`.
-
-| Command | What it does |
-| --- | --- |
-| `pnpm ds docs get <Component>` | Prints props, examples and Do/Don't |
-| `pnpm ds docs search <query>` | Finds the docs sections matching a query |
-| `pnpm ds exports` | Lists everything `@ds` exports |
-| `pnpm ds tokens list` | Lists design tokens |
-| `pnpm ds add <page\|form> <name>` | Creates a starting file in `playground/src/pages/` |
-| `pnpm ds check [path]` | Type-checks, lints and audits `playground/` or a path |
-| `pnpm docs:build` | Regenerates `docs/generated/` after editing the design system |
+UI built *with* the design system lives in `playground/`, which is set up like
+a consumer's app. For a UI task, start the session in `playground/` and follow
+its `AGENTS.md`.
 
 ## Where things are
 
-- `docs/generated/llms.txt`: index of all generated docs
-- `playground/src/pages/`: where new UI goes. Start with `pnpm ds add`.
-- `packages/ds/src/`: the design system source. Do not edit it for a UI task.
+- `packages/ds/`: `@acme/ds`. Components and tokens in `src/`, plus the docs,
+  data, skills and templates that consumers' agents read.
+- `packages/ds-cli/`: `@acme/ds-cli`, the `ds` CLI, checks, edit hook and MCP server.
+- `playground/`: a consumer app, set up with `ds init`.
+- `scripts/`, `tests/`, `evals/`: tooling for this repo. Never published.
 
-## Example
+## Rules
 
-Incorrect:
+1. **Components use tokens.** Never write hex colors or px sizes in
+   `packages/ds/src/`. `pnpm ds tokens list` prints every token.
+2. **Do not edit generated files.** `packages/ds/docs/`, `packages/ds/data/`,
+   `tokens.css` and the marked regions of the skill references come from
+   `pnpm docs:build`. Edit the source and rebuild.
+3. **Keep the playground in sync.** After changing `packages/ds/skills/` or
+   `packages/ds/templates/AGENTS.md`, run `pnpm ds init playground`.
+4. **A task is not complete until `ds check` passes.** Run `pnpm ds check`, then
+   `pnpm docs:check` and `pnpm test`, and fix every problem they report.
 
-```tsx
-import { Box } from "@ds";
-<Box style={{ padding: 16 }}>...</Box>
-```
+## Commands
 
-Correct:
-
-```tsx
-import { Stack } from "@ds";
-<Stack gap="md">...</Stack>
-```
+| Command | What it does |
+| --- | --- |
+| `pnpm ds check [path]` | Checks `packages/ds/src/` (see `ds.config.ts`), or a path |
+| `pnpm ds tokens list` | Lists design tokens |
+| `pnpm docs:build` | Regenerates the docs and data in `packages/ds/` |
+| `pnpm docs:check` | Fails if a generated file is out of date |
+| `pnpm ds init <dir>` | Sets up an app's `AGENTS.md`, skills and edit hook |
+| `pnpm lint` | Runs `ds check` here and in `playground/` |
+| `pnpm test` | Tests the checks, CLI, hook, MCP server and agent-facing files |

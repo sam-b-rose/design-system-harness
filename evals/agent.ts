@@ -3,10 +3,10 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import ts from "typescript";
-import config from "../ds.config";
-import { resolveTargets, runCheck, type Violation } from "../checks";
-import { ENTRY, fromRoot, PAGES_DIR, PLAYGROUND_DIR, root } from "../cli/lib/paths";
-import { loadCompilerOptions } from "../cli/lib/typescript";
+import config from "./config";
+import { resolveTargets, runCheck, type Violation } from "../packages/ds-cli/checks";
+import { ENTRY, fromRoot, PLAYGROUND_DIR, root } from "../scripts/repo";
+import { loadCompilerOptions } from "../packages/ds-cli/cli/lib/typescript";
 import { unmetIntent, type IntentCheck, type Task } from "./tasks";
 
 export type Variant = "harness" | "no-harness";
@@ -32,9 +32,9 @@ export interface Score {
   unmetIntent: IntentCheck[];
 }
 
-const NO_HARNESS_PATHS = ["playground/"];
-const COMPILED_PACKAGE = "example-ds";
-const HARNESS_EXCLUDED = ["evals/", "tests/", ".github/", "README.md", "docs/harness.md"];
+const DESIGN_SYSTEM = "@acme/ds";
+const HARNESS_FILES = ["AGENTS.md", ".claude/", "ds.config.ts"];
+const APP_SOURCE = "src";
 const AGENT_TIMEOUT_MS = 10 * 60 * 1000;
 const SCORING_DIR = "evals/.tmp/agent";
 
@@ -44,20 +44,36 @@ function trackedFiles(): string[] {
     .filter((file) => file && existsSync(fromRoot(file)));
 }
 
-function linkDependencies(workspace: string): void {
+function playgroundFiles(): string[] {
+  const prefix = `${PLAYGROUND_DIR}/`;
+  return trackedFiles()
+    .filter((file) => file.startsWith(prefix))
+    .map((file) => file.slice(prefix.length));
+}
+
+function linkDependencies(workspace: string, variant: Variant): void {
+  const source = fromRoot(PLAYGROUND_DIR, "node_modules");
   const modules = join(workspace, "node_modules");
-  mkdirSync(modules);
-  for (const entry of readdirSync(fromRoot("node_modules"))) {
-    symlinkSync(fromRoot("node_modules", entry), join(modules, entry));
+  const bin = join(modules, ".bin");
+  mkdirSync(bin, { recursive: true });
+  for (const entry of readdirSync(source)) {
+    if (entry === ".bin" || (variant === "no-harness" && entry === "@acme")) continue;
+    symlinkSync(join(source, entry), join(modules, entry));
+  }
+  for (const entry of readdirSync(join(source, ".bin"))) {
+    if (!entry.startsWith("ds")) symlinkSync(join(source, ".bin", entry), join(bin, entry));
+  }
+  if (variant === "harness") {
+    writeFileSync(join(bin, "ds"), `#!/bin/sh\nexec node "${fromRoot("packages/ds-cli/bin/ds.js")}" "$@"\n`, { mode: 0o755 });
   }
 }
 
 function installCompiledDesignSystem(workspace: string): void {
   const entry = fromRoot(ENTRY);
   const sourceDir = dirname(entry);
-  const packageDir = join(workspace, "node_modules", COMPILED_PACKAGE);
+  const packageDir = join(workspace, "node_modules", DESIGN_SYSTEM);
   const program = ts.createProgram([entry], {
-    ...loadCompilerOptions(),
+    ...loadCompilerOptions(fromRoot("tsconfig.json")),
     noEmit: false,
     allowImportingTsExtensions: false,
     declaration: true,
@@ -70,47 +86,34 @@ function installCompiledDesignSystem(workspace: string): void {
   for (const file of stylesheets) {
     cpSync(fromRoot(file), join(packageDir, "dist", relative(sourceDir, fromRoot(file))));
   }
-  const manifest = { name: COMPILED_PACKAGE, version: "1.0.0", type: "module", main: "dist/index.js", types: "dist/index.d.ts" };
+  const manifest = { name: DESIGN_SYSTEM, version: "1.0.0", type: "module", main: "dist/index.js", types: "dist/index.d.ts" };
   writeFileSync(join(packageDir, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
-function writeAppProject(workspace: string): void {
-  const { dependencies, devDependencies } = JSON.parse(readFileSync(fromRoot("package.json"), "utf8"));
-  const manifest = {
-    name: "app",
-    private: true,
-    type: "module",
-    scripts: { typecheck: "tsc --noEmit" },
-    dependencies: { ...dependencies, [COMPILED_PACKAGE]: "1.0.0" },
-    devDependencies,
-  };
-  writeFileSync(join(workspace, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-
-  const tsconfig = JSON.parse(readFileSync(fromRoot("tsconfig.json"), "utf8"));
-  tsconfig.compilerOptions.paths = { [config.alias]: [`./node_modules/${COMPILED_PACKAGE}/dist/index.d.ts`] };
-  tsconfig.include = [PLAYGROUND_DIR];
-  tsconfig.exclude = ["node_modules"];
-  writeFileSync(join(workspace, "tsconfig.json"), `${JSON.stringify(tsconfig, null, 2)}\n`);
+function removeHarnessFromManifest(workspace: string): void {
+  const file = join(workspace, "package.json");
+  const manifest = JSON.parse(readFileSync(file, "utf8"));
+  manifest.dependencies[DESIGN_SYSTEM] = "1.0.0";
+  delete manifest.devDependencies[`${DESIGN_SYSTEM}-cli`];
+  writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
 export function createWorkspace(variant: Variant): string {
   const workspace = mkdtempSync(join(tmpdir(), `ds-${variant}-`));
-  const startsWithAny = (file: string, prefixes: string[]) => prefixes.some((prefix) => file.startsWith(prefix));
-  const files = trackedFiles().filter((file) =>
-    variant === "no-harness" ? startsWithAny(file, NO_HARNESS_PATHS) : !startsWithAny(file, HARNESS_EXCLUDED),
-  );
+  const isHarnessFile = (file: string) => HARNESS_FILES.some((prefix) => file.startsWith(prefix));
+  const files = playgroundFiles().filter((file) => variant === "harness" || !isHarnessFile(file));
   for (const file of files) {
     mkdirSync(dirname(join(workspace, file)), { recursive: true });
-    cpSync(fromRoot(file), join(workspace, file));
+    cpSync(fromRoot(PLAYGROUND_DIR, file), join(workspace, file));
   }
-  linkDependencies(workspace);
+  linkDependencies(workspace, variant);
 
   if (variant === "no-harness") {
     installCompiledDesignSystem(workspace);
-    writeAppProject(workspace);
+    removeHarnessFromManifest(workspace);
   } else {
     for (const copy of config.agent.instructionFileCopies) {
-      cpSync(fromRoot("AGENTS.md"), join(workspace, copy));
+      cpSync(join(workspace, "AGENTS.md"), join(workspace, copy));
     }
   }
   return workspace;
@@ -176,14 +179,13 @@ function readAgentOutput(stdout: string, stderr: string): Pick<AgentRun, "turns"
 
 export async function scoreWorkspace(workspace: string, task: Task, label: string): Promise<Score> {
   const scoringDir = fromRoot(SCORING_DIR, label);
-  const playgroundSource = join(PLAYGROUND_DIR, "src");
   rmSync(scoringDir, { recursive: true, force: true });
-  cpSync(join(workspace, playgroundSource), scoringDir, { recursive: true });
+  cpSync(join(workspace, APP_SOURCE), scoringDir, { recursive: true });
 
   const { files } = resolveTargets([relative(root, scoringDir)]);
-  const original = (file: string) => join(playgroundSource, relative(scoringDir, file));
+  const original = (file: string) => join(PLAYGROUND_DIR, APP_SOURCE, relative(scoringDir, file));
   const violations = (await runCheck(files)).map((violation) => ({ ...violation, file: fromRoot(original(violation.file)) }));
-  const pagesDir = join(scoringDir, relative(playgroundSource, PAGES_DIR));
+  const pagesDir = join(scoringDir, "pages");
   const written = files
     .filter((file) => file.startsWith(pagesDir))
     .map((file) => ({ path: original(file), source: readFileSync(file, "utf8") }));

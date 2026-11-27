@@ -1,4 +1,4 @@
-import { TextField } from "@ds";
+import { TextField } from "@acme/ds";
 
 export function WithError() {
   return (

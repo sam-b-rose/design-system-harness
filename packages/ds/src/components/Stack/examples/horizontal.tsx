@@ -1,4 +1,4 @@
-import { Button, Stack } from "@ds";
+import { Button, Stack } from "@acme/ds";
 
 export function Horizontal() {
   return (

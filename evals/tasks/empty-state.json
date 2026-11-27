@@ -1,7 +1,7 @@
 {
   "id": "empty-state",
   "prompt": "Build an empty state for a projects page: the title \"No projects yet\", one sentence of muted helper text, and a primary \"Create project\" button, grouped on a surface and centered. Export it as EmptyState.",
-  "target": "playground/src/pages/EmptyState.tsx",
+  "target": "src/pages/EmptyState.tsx",
   "intent": [
     { "element": "Card", "count": 1, "rule": "card/one-topic" },
     { "element": "Heading", "props": { "level": 2 }, "rule": "heading/card-starts-h2" },

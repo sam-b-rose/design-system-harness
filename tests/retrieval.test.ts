@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import config from "../ds.config";
-import { listComponents } from "../cli/lib/components";
-import { getComponentDoc } from "../cli/lib/docs";
-import { formatExports, formatTokens } from "../cli/lib/format";
-import { searchDocs } from "../cli/lib/search";
-import { listTokens } from "../cli/lib/tokens";
+import system from "../packages/ds/harness.config";
+import { listComponents } from "../scripts/source";
+import { getComponentDoc } from "../packages/ds-cli/cli/lib/docs";
+import { formatExports, formatTokens } from "../packages/ds-cli/cli/lib/format";
+import { searchDocs } from "../packages/ds-cli/cli/lib/search";
+import { listTokens } from "../packages/ds-cli/cli/lib/tokens";
 
 const [component] = listComponents();
-const [hallucination] = Object.entries(config.knownHallucinations);
+const [hallucination] = Object.entries(system.knownHallucinations);
 
 test("docs get returns generated Markdown for a real component, in any case", { skip: !component }, () => {
   const result = getComponentDoc(component.toLowerCase());
@@ -36,7 +36,7 @@ test("docs search returns nothing for a term that appears nowhere", () => {
 test("exports lists every known hallucination", () => {
   const text = formatExports();
   assert.match(text, /^Components:/m);
-  for (const name of Object.keys(config.knownHallucinations)) assert.ok(text.includes(name));
+  for (const name of Object.keys(system.knownHallucinations)) assert.ok(text.includes(name));
 });
 
 test("tokens list filters by category and rejects unknown categories", () => {

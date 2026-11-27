@@ -1,19 +1,21 @@
 import { test } from "node:test";
 import parser from "@typescript-eslint/parser";
 import { RuleTester } from "eslint";
-import config from "../ds.config";
-import { exportNames } from "../cli/lib/exports";
-import { onePrimaryButton } from "../checks/audit/one-primary-button";
-import { textfieldLabel } from "../checks/audit/textfield-label";
-import { noRawValues } from "../checks/rules/no-raw-values";
-import { noUnknownImports } from "../checks/rules/no-unknown-imports";
-import { preferStack } from "../checks/rules/prefer-stack";
+import system from "../packages/ds/harness.config";
+import { DESIGN_SYSTEM } from "../packages/ds-cli/cli/lib/paths";
+import { exportNames } from "../packages/ds-cli/cli/lib/exports";
+import { onePrimaryButton } from "../packages/ds-cli/checks/audit/one-primary-button";
+import { textfieldLabel } from "../packages/ds-cli/checks/audit/textfield-label";
+import { noRawValues } from "../packages/ds-cli/checks/rules/no-raw-values";
+import { noUnknownImports } from "../packages/ds-cli/checks/rules/no-unknown-imports";
+import { preferStack } from "../packages/ds-cli/checks/rules/prefer-stack";
 
 const ruleTester = new RuleTester({
   languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
 });
 
-const { alias, knownHallucinations, layoutComponent } = config;
+const { knownHallucinations, layoutComponent } = system;
+const alias = DESIGN_SYSTEM;
 
 test("ds/no-unknown-imports", () => {
   ruleTester.run("no-unknown-imports", noUnknownImports, {

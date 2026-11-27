@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
@@ -10,11 +14,23 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "types": ["node", "vite/client"],
-    "paths": {
-      "@ds": ["./packages/ds/src/index.ts"]
-    }
+    "types": [
+      "node",
+      "vite/client"
+    ]
   },
-  "include": ["ds.config.ts", "vite.config.ts", "packages", "cli", "checks", "mcp", "scripts", "tests", "evals", "playground"],
-  "exclude": ["node_modules", "dist", "tests/fixtures/bad", "tests/.tmp", "evals/.tmp"]
+  "include": [
+    "ds.config.ts",
+    "packages",
+    "scripts",
+    "tests",
+    "evals"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "tests/fixtures/bad",
+    "tests/.tmp",
+    "evals/.tmp"
+  ]
 }

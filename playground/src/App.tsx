@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Heading, Stack } from "@ds";
+import { Heading, Stack } from "@acme/ds";
 
 const modules = import.meta.glob<Record<string, ComponentType>>("./pages/*.tsx", { eager: true });
 

@@ -1,4 +1,4 @@
-import { Button, TextField } from "@ds";
+import { Button, TextField } from "@acme/ds";
 
 export function LoginForm() {
   return (

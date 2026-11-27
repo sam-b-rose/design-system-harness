@@ -1,7 +1,7 @@
 {
   "id": "account-page",
   "prompt": "Build an account page with the page title \"Account\" and two sections: \"Profile\" with a name field and a primary \"Save changes\" button, and \"Danger zone\" with a warning message and a \"Delete account\" button. Export it as AccountPage.",
-  "target": "playground/src/pages/AccountPage.tsx",
+  "target": "src/pages/AccountPage.tsx",
   "intent": [
     { "element": "Heading", "props": { "level": 1 }, "count": 1, "rule": "heading/one-h1" },
     { "element": "Card", "count": 2, "rule": "card/one-topic" },

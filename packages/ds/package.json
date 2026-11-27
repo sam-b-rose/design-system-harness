@@ -1,0 +1,22 @@
+{
+  "name": "@acme/ds",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The example design system: components, tokens, and the docs, data and skills its harness reads.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "data",
+    "docs",
+    "skills",
+    "templates"
+  ],
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

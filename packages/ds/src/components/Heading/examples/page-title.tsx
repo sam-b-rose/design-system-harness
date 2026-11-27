@@ -1,4 +1,4 @@
-import { Heading, Stack } from "@ds";
+import { Heading, Stack } from "@acme/ds";
 
 export function PageTitle() {
   return (

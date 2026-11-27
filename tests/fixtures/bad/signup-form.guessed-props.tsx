@@ -1,4 +1,4 @@
-import { Alert, Button, Stack, TextField } from "@ds";
+import { Alert, Button, Stack, TextField } from "@acme/ds";
 
 export function SignupForm() {
   return (
