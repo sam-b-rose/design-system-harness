@@ -6,7 +6,7 @@ import { componentDocPath } from "../packages/ds-cli/cli/lib/docs";
 import { EXPORTS_DATA, type DesignSystemData, type DsExport } from "../packages/ds-cli/cli/lib/exports";
 import { TOKENS_DATA, type FlatToken } from "../packages/ds-cli/cli/lib/tokens";
 import { loadCompilerOptions } from "../packages/ds-cli/cli/lib/typescript";
-import { DS_DIR, ENTRY, fromRoot } from "./repo";
+import { DS_DIR, fromRoot } from "./repo";
 import { componentDir, componentFile, listComponents, readExports, readTokens } from "./source";
 
 const SCRIPT = "scripts/build-docs.ts";
@@ -190,7 +190,7 @@ function buildAllowList(docs: ComponentDoc[]): string {
     ([name, replacement]) => `- \`${name}\`: use \`${replacement}\``,
   );
   return [
-    `These are the only exports of \`${PACKAGE_NAME}\`, read from \`${ENTRY}\`.`,
+    `These are the only exports of \`${PACKAGE_NAME}\`.`,
     ...components,
     `### Other exports\n\n- Functions: ${inline(exportNames("value"))}\n- Types: ${inline(exportNames("type"))}`,
     `### Not exported\n\nThese names are common mistakes. They do not exist.\n\n${orNone(hallucinations).join("\n")}`,

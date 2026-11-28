@@ -28,7 +28,7 @@ const VARIANTS: { variant: Variant; title: string; setup: string }[] = [
   {
     variant: "harness",
     title: "Harness",
-    setup: "The playground as `ds init` sets it up: `AGENTS.md`, the skills and the edit hook, with `@acme/ds` (source, generated docs and data) and the `ds` CLI installed in `node_modules`.",
+    setup: "The playground as `ds init` sets it up: `AGENTS.md`, the skills and the edit hook, with `@acme/ds` (compiled, with its generated docs, data and skills) and the `ds` CLI installed in `node_modules`.",
   },
 ];
 

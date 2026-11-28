@@ -8,13 +8,14 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "pnpm -C playground dev",
-    "build": "pnpm -C playground build",
+    "build:ds": "pnpm -C packages/ds build",
+    "dev": "pnpm build:ds && pnpm -C playground dev",
+    "build": "pnpm build:ds && pnpm -C playground build",
     "docs:build": "tsx scripts/build-docs.ts",
     "docs:check": "tsx scripts/build-docs.ts --check",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p playground",
-    "lint": "ds check && pnpm -C playground ds check",
-    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "pnpm build:ds && tsc --noEmit && tsc --noEmit -p playground",
+    "lint": "pnpm build:ds && ds check && pnpm -C playground ds check",
+    "test": "pnpm build:ds && tsx --test tests/*.test.ts",
     "evals": "tsx evals/run.ts",
     "evals:compare": "tsx evals/compare.ts"
   },

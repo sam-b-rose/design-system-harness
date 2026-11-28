@@ -2,11 +2,9 @@ import { execFileSync, spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import ts from "typescript";
 import config from "./config";
 import { resolveTargets, runCheck, type Violation } from "../packages/ds-cli/checks";
-import { ENTRY, fromRoot, PLAYGROUND_DIR, root } from "../scripts/repo";
-import { loadCompilerOptions } from "../packages/ds-cli/cli/lib/typescript";
+import { DS_DIR, fromRoot, PLAYGROUND_DIR, root } from "../scripts/repo";
 import { unmetIntent, type IntentCheck, type Task } from "./tasks";
 
 export type Variant = "harness" | "no-harness";
@@ -57,43 +55,34 @@ function linkDependencies(workspace: string, variant: Variant): void {
   const bin = join(modules, ".bin");
   mkdirSync(bin, { recursive: true });
   for (const entry of readdirSync(source)) {
-    if (entry === ".bin" || (variant === "no-harness" && entry === "@acme")) continue;
-    symlinkSync(join(source, entry), join(modules, entry));
+    if (entry !== ".bin" && entry !== "@acme") symlinkSync(join(source, entry), join(modules, entry));
   }
   for (const entry of readdirSync(join(source, ".bin"))) {
     if (!entry.startsWith("ds")) symlinkSync(join(source, ".bin", entry), join(bin, entry));
   }
+  mkdirSync(join(modules, "@acme"));
   if (variant === "harness") {
+    symlinkSync(fromRoot("packages/ds-cli"), join(modules, `${DESIGN_SYSTEM}-cli`));
     writeFileSync(join(bin, "ds"), `#!/bin/sh\nexec node "${fromRoot("packages/ds-cli/bin/ds.js")}" "$@"\n`, { mode: 0o755 });
   }
 }
 
-function installCompiledDesignSystem(workspace: string): void {
-  const entry = fromRoot(ENTRY);
-  const sourceDir = dirname(entry);
-  const packageDir = join(workspace, "node_modules", DESIGN_SYSTEM);
-  const program = ts.createProgram([entry], {
-    ...loadCompilerOptions(fromRoot("tsconfig.json")),
-    noEmit: false,
-    allowImportingTsExtensions: false,
-    declaration: true,
-    rootDir: sourceDir,
-    outDir: join(packageDir, "dist"),
-  });
-  program.emit();
-
-  const stylesheets = trackedFiles().filter((file) => fromRoot(file).startsWith(sourceDir) && file.endsWith(".css"));
-  for (const file of stylesheets) {
-    cpSync(fromRoot(file), join(packageDir, "dist", relative(sourceDir, fromRoot(file))));
+function installDesignSystem(workspace: string, variant: Variant): void {
+  const source = fromRoot(DS_DIR);
+  if (!existsSync(join(source, "dist"))) {
+    throw new Error(`${DESIGN_SYSTEM} is not built. Run: pnpm build:ds`);
   }
-  const manifest = { name: DESIGN_SYSTEM, version: "1.0.0", type: "module", main: "dist/index.js", types: "dist/index.d.ts" };
-  writeFileSync(join(packageDir, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  const manifest = JSON.parse(readFileSync(join(source, "package.json"), "utf8"));
+  const files: string[] = variant === "harness" ? manifest.files : ["dist"];
+  const target = join(workspace, "node_modules", DESIGN_SYSTEM);
+  for (const file of files) cpSync(join(source, file), join(target, file), { recursive: true });
+  writeFileSync(join(target, "package.json"), `${JSON.stringify({ ...manifest, files }, null, 2)}\n`);
 }
 
 function removeHarnessFromManifest(workspace: string): void {
   const file = join(workspace, "package.json");
   const manifest = JSON.parse(readFileSync(file, "utf8"));
-  manifest.dependencies[DESIGN_SYSTEM] = "1.0.0";
+  manifest.dependencies[DESIGN_SYSTEM] = JSON.parse(readFileSync(fromRoot(DS_DIR, "package.json"), "utf8")).version;
   delete manifest.devDependencies[`${DESIGN_SYSTEM}-cli`];
   writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
 }
@@ -107,9 +96,9 @@ export function createWorkspace(variant: Variant): string {
     cpSync(fromRoot(PLAYGROUND_DIR, file), join(workspace, file));
   }
   linkDependencies(workspace, variant);
+  installDesignSystem(workspace, variant);
 
   if (variant === "no-harness") {
-    installCompiledDesignSystem(workspace);
     removeHarnessFromManifest(workspace);
   } else {
     for (const copy of config.agent.instructionFileCopies) {

@@ -33,6 +33,12 @@ test("every known hallucination points at a real export and is not one itself", 
   }
 });
 
+test("@acme/ds ships compiled output and agent-facing data, not its source", () => {
+  const manifest = JSON.parse(read("packages/ds/package.json"));
+  assert.ok(!manifest.files.includes("src"), "files must not include src");
+  assert.doesNotMatch(JSON.stringify(manifest.exports), /src\//);
+});
+
 test("the playground installs the design system and the CLI like a consumer app", () => {
   const manifest = JSON.parse(read(`${PLAYGROUND_DIR}/package.json`));
   assert.equal(manifest.dependencies[DESIGN_SYSTEM], "workspace:*");

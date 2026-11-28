@@ -8,8 +8,9 @@ its `AGENTS.md`.
 
 ## Where things are
 
-- `packages/ds/`: `@acme/ds`. Components and tokens in `src/`, plus the docs,
-  data, skills and templates that consumers' agents read.
+- `packages/ds/`: `@acme/ds`. Components and tokens in `src/`, compiled to
+  `dist/`, plus the docs, data, skills and templates that consumers' agents
+  read. The package ships `dist/`, never `src/`.
 - `packages/ds-cli/`: `@acme/ds-cli`, the `ds` CLI, checks, edit hook and MCP server.
 - `playground/`: a consumer app, set up with `ds init`.
 - `scripts/`, `tests/`, `evals/`: tooling for this repo. Never published.
@@ -33,6 +34,7 @@ its `AGENTS.md`.
 | --- | --- |
 | `pnpm ds check [path]` | Checks the component examples (see `ds.config.ts`), or a path |
 | `pnpm ds tokens list` | Lists design tokens |
+| `pnpm build:ds` | Compiles `packages/ds/src/` to `dist/` for the playground |
 | `pnpm docs:build` | Regenerates the docs and data in `packages/ds/` |
 | `pnpm docs:check` | Fails if a generated file is out of date |
 | `pnpm ds init <dir>` | Sets up an app's `AGENTS.md`, skills and edit hook |
