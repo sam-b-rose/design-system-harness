@@ -1,4 +1,4 @@
-import { Button, Card, Heading, Stack, TextField } from "@ds";
+import { Button, Card, Heading, Stack, TextField } from "@acme/ds";
 
 export function SettingsCard() {
   return (

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { token, type SpaceToken } from "../../tokens/tokens";
+import { token, type SpaceToken } from "../../tokens/tokens.js";
 
 export interface StackProps {
   /** The elements to lay out. */

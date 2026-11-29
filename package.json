@@ -8,34 +8,32 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "ds": "tsx cli/ds.ts",
+    "build:ds": "pnpm -C packages/ds build",
+    "dev": "pnpm build:ds && pnpm -C playground dev",
+    "build": "pnpm build:ds && pnpm -C playground build",
     "docs:build": "tsx scripts/build-docs.ts",
     "docs:check": "tsx scripts/build-docs.ts --check",
-    "typecheck": "tsc --noEmit",
-    "lint": "tsx cli/ds.ts check",
-    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "pnpm build:ds && tsc --noEmit && tsc --noEmit -p playground",
+    "lint": "pnpm build:ds && ds check && pnpm -C playground ds check",
+    "test": "pnpm build:ds && tsx --test tests/*.test.ts",
     "evals": "tsx evals/run.ts",
-    "evals:compare": "tsx evals/compare.ts",
-    "mcp": "tsx mcp/server.ts"
+    "evals:compare": "tsx evals/compare.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@acme/ds": "workspace:*",
+    "@acme/ds-cli": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/parser": "^8.72.2",
-    "@vitejs/plugin-react": "^6.3.0",
-    "axe-core": "^4.14.1",
     "eslint": "^10.14.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vite": "^8.3.7",
-    "zod": "^4.6.7"
+    "vite": "^8.3.7"
   }
 }

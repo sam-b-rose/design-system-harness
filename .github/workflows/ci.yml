@@ -6,12 +6,8 @@ on:
     branches: [main]
     paths:
       - "packages/**"
-      - "docs/**"
       - "AGENTS.md"
-      - "skills/**"
-      - "cli/**"
-      - "checks/**"
-      - "mcp/**"
+      - "docs/**"
       - "evals/**"
       - "scripts/**"
       - "tests/**"
@@ -19,6 +15,7 @@ on:
       - "ds.config.ts"
       - ".claude/**"
       - "package.json"
+      - "pnpm-workspace.yaml"
       - "pnpm-lock.yaml"
       - "tsconfig.json"
       - ".github/workflows/ci.yml"

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
-import { fromRoot } from "../cli/lib/paths";
+import { fromRoot } from "../scripts/repo";
 
 export interface IntentCheck {
   element: string;

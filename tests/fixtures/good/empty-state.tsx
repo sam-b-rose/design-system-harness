@@ -1,4 +1,4 @@
-import { Button, Card, Heading, Stack, token } from "@ds";
+import { Button, Card, Heading, Stack, token } from "@acme/ds";
 
 export function EmptyState() {
   return (

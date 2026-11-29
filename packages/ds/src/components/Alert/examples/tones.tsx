@@ -1,4 +1,4 @@
-import { Alert, Stack } from "@ds";
+import { Alert, Stack } from "@acme/ds";
 
 export function Tones() {
   return (

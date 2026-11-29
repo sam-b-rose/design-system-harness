@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && pnpm -s exec tsx cli/hook.ts"
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && pnpm -s ds hook"
           }
         ]
       }

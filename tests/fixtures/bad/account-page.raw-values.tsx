@@ -1,4 +1,4 @@
-import { Alert, Button, Card, Heading, Stack, TextField } from "@ds";
+import { Alert, Button, Card, Heading, Stack, TextField } from "@acme/ds";
 
 export function AccountPage() {
   return (

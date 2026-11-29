@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync, rmSync } from "node:fs";
 import { test } from "node:test";
-import { resolveTargets, runCheck } from "../checks";
-import { fromRoot } from "../cli/lib/paths";
-import { listTemplates, nameParts, scaffold } from "../cli/lib/scaffold";
+import { resolveTargets, runCheck } from "../packages/ds-cli/checks";
+import { fromRoot } from "../scripts/repo";
+import { listTemplates, nameParts, scaffold } from "../packages/ds-cli/cli/lib/scaffold";
 
 const TEMP_DIR = "tests/.tmp/scaffold";
 

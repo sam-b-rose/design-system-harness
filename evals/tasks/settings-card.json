@@ -1,7 +1,7 @@
 {
   "id": "settings-card",
   "prompt": "Build a settings card titled \"Profile\" with a display name field, a success message saying the changes were saved, and a primary \"Save changes\" button. Export it as SettingsCard.",
-  "target": "playground/src/pages/SettingsCard.tsx",
+  "target": "src/pages/SettingsCard.tsx",
   "intent": [
     { "element": "Card", "count": 1, "rule": "card/one-topic" },
     { "element": "Heading", "props": { "level": 2 }, "rule": "heading/card-starts-h2" },

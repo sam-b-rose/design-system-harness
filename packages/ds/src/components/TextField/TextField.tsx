@@ -1,5 +1,7 @@
+"use client";
+
 import { useId } from "react";
-import { token } from "../../tokens/tokens";
+import { token } from "../../tokens/tokens.js";
 
 export interface TextFieldProps {
   /** Visible label. Every field must have one. */

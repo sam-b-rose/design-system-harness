@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { formatExports } from "../cli/lib/format";
-import { createServer } from "../mcp/server";
+import { formatExports } from "../packages/ds-cli/cli/lib/format";
+import { createServer } from "../packages/ds-cli/mcp/server";
 
 async function connect(): Promise<Client> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

@@ -1,0 +1,34 @@
+{
+  "name": "@acme/ds",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The example design system: compiled components and tokens, plus the docs, data and skills its harness reads.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens/tokens.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "data",
+    "docs",
+    "skills",
+    "templates"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/tokens/tokens.css dist/tokens/",
+    "prepare": "pnpm build"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "typescript": "^6.0.3"
+  }
+}

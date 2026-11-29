@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { after, test } from "node:test";
-import config from "../ds.config";
-import { runCheck } from "../checks";
-import { fromRoot } from "../cli/lib/paths";
+import system from "../packages/ds/harness.config";
+import { runCheck } from "../packages/ds-cli/checks";
+import { fromRoot } from "../scripts/repo";
 import { describeIntent, loadTasks, unmetIntent } from "../evals/tasks";
 
 const FIXTURES_DIR = fromRoot("tests/fixtures");
@@ -42,7 +42,7 @@ for (const file of badFixtures) {
   });
 }
 
-for (const [name, replacement] of Object.entries(config.knownHallucinations)) {
+for (const [name, replacement] of Object.entries(system.knownHallucinations)) {
   test(`importing ${name} is caught and points at ${replacement}`, async () => {
     mkdirSync(DERIVED_DIR, { recursive: true });
     const task = tasks.find((candidate) => readFileSync(goodFixture(candidate.id), "utf8").includes(replacement));

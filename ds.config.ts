@@ -1,41 +1,10 @@
-export interface DsConfig {
-  alias: string;
-  layoutComponent: string;
-  knownHallucinations: Record<string, string>;
-  agent: {
-    command: string;
-    args: string[];
-    instructionFileCopies: string[];
-  };
-}
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
-const config: DsConfig = {
-  alias: "@ds",
-  layoutComponent: "Stack",
-  knownHallucinations: {
-    Box: "Stack",
-    Container: "Stack",
-    Flex: "Stack",
-    Grid: "Stack",
-  },
-  agent: {
-    command: "claude",
-    args: [
-      "-p",
-      "{prompt}",
-      "--output-format",
-      "json",
-      "--permission-mode",
-      "acceptEdits",
-      "--allowedTools",
-      "Bash(pnpm *)",
-      "--setting-sources",
-      "project",
-      "--strict-mcp-config",
-      "--disable-slash-commands",
-    ],
-    instructionFileCopies: ["CLAUDE.md"],
-  },
-};
+const COMPONENTS_DIR = "packages/ds/src/components";
 
-export default config;
+const examples = readdirSync(join(import.meta.dirname, COMPONENTS_DIR))
+  .map((name) => `${COMPONENTS_DIR}/${name}/examples`)
+  .filter((dir) => existsSync(join(import.meta.dirname, dir)));
+
+export default { include: examples };

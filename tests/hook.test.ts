@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
-import { hookTarget, runHook } from "../cli/hook";
-import { fromRoot, PLAYGROUND_DIR } from "../cli/lib/paths";
+import { hookTarget, runHook } from "../packages/ds-cli/cli/hook";
+import { fromRoot } from "../scripts/repo";
 
-const TEMP_DIR = `${PLAYGROUND_DIR}/.hook-test`;
+const TEMP_DIR = "packages/ds/src/components/Stack/examples/.hook-test";
 
 function toolInput(filePath: string): string {
   return JSON.stringify({ tool_name: "Write", tool_input: { file_path: filePath } });
 }
 
-test("the hook only targets files in the playground", () => {
+test("the hook only targets files in the folders ds.config.ts includes", () => {
   assert.equal(hookTarget(toolInput(fromRoot(`${TEMP_DIR}/Page.tsx`))), `${TEMP_DIR}/Page.tsx`);
   assert.equal(hookTarget(toolInput(fromRoot("README.md"))), undefined);
   assert.equal(hookTarget(JSON.stringify({ tool_name: "Bash", tool_input: { command: "ls" } })), undefined);

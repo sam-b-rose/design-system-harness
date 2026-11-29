@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { componentDir, listComponents } from "../cli/lib/components";
-import { fromRoot } from "../cli/lib/paths";
+import { componentDir, listComponents } from "../scripts/source";
+import { fromRoot } from "../scripts/repo";
 import { loadTasks } from "../evals/tasks";
 
 const RULE = /^- `([a-z]+\/[a-z0-9-]+)` /;
@@ -39,10 +39,10 @@ test("every Do and Don't rule has a unique ID prefixed with its component", () =
 });
 
 test("every rule ID cited by a check, a skill or an eval task exists", () => {
-  const fromChecks = filesIn("checks", ".ts").flatMap((file) =>
+  const fromChecks = filesIn("packages/ds-cli/checks", ".ts").flatMap((file) =>
     [...readFileSync(fromRoot(file), "utf8").matchAll(/\(rule ([a-z]+\/[a-z0-9-]+)\)/g)].map((match) => [file, match[1]]),
   );
-  const fromSkills = filesIn("skills", ".md").flatMap((file) =>
+  const fromSkills = filesIn("packages/ds/skills", ".md").flatMap((file) =>
     [...readFileSync(fromRoot(file), "utf8").matchAll(/`([a-z]+)\/([a-z0-9-]+)`/g)]
       .filter((match) => prefixes.includes(match[1]))
       .map((match) => [file, `${match[1]}/${match[2]}`]),

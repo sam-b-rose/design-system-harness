@@ -1,0 +1,73 @@
+{
+  "package": "@acme/ds",
+  "layoutComponent": "Stack",
+  "stylesheet": "@acme/ds/tokens.css",
+  "exports": [
+    {
+      "name": "Alert",
+      "kind": "component"
+    },
+    {
+      "name": "AlertProps",
+      "kind": "type"
+    },
+    {
+      "name": "Button",
+      "kind": "component"
+    },
+    {
+      "name": "ButtonProps",
+      "kind": "type"
+    },
+    {
+      "name": "Card",
+      "kind": "component"
+    },
+    {
+      "name": "CardProps",
+      "kind": "type"
+    },
+    {
+      "name": "Heading",
+      "kind": "component"
+    },
+    {
+      "name": "HeadingProps",
+      "kind": "type"
+    },
+    {
+      "name": "SpaceToken",
+      "kind": "type"
+    },
+    {
+      "name": "Stack",
+      "kind": "component"
+    },
+    {
+      "name": "StackProps",
+      "kind": "type"
+    },
+    {
+      "name": "TextField",
+      "kind": "component"
+    },
+    {
+      "name": "TextFieldProps",
+      "kind": "type"
+    },
+    {
+      "name": "token",
+      "kind": "value"
+    },
+    {
+      "name": "TokenPath",
+      "kind": "type"
+    }
+  ],
+  "notExported": {
+    "Box": "Stack",
+    "Container": "Stack",
+    "Flex": "Stack",
+    "Grid": "Stack"
+  }
+}

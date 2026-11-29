@@ -1,6 +1,6 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { formatReport } from "../checks";
-import { fromRoot } from "../cli/lib/paths";
+import { formatReport } from "../packages/ds-cli/checks";
+import { fromRoot } from "../scripts/repo";
 import {
   agentCommandLine,
   agentPrompt,
@@ -23,12 +23,12 @@ const VARIANTS: { variant: Variant; title: string; setup: string }[] = [
     variant: "no-harness",
     title: "No harness",
     setup:
-      "The playground, with the design system installed as a compiled package in `node_modules` (JavaScript and type declarations). No design system source, no `AGENTS.md`, no skill, no `ds` CLI, no generated docs.",
+      "The playground, with the design system installed as a compiled package in `node_modules` (JavaScript and type declarations). No design system source, no `AGENTS.md`, no skill, no `ds` CLI, no generated docs, no edit hook.",
   },
   {
     variant: "harness",
     title: "Harness",
-    setup: "The whole repo: `AGENTS.md`, the skills, the generated docs, the `ds` CLI and the edit hook.",
+    setup: "The playground as `ds init` sets it up: `AGENTS.md`, the skills and the edit hook, with `@acme/ds` (compiled, with its generated docs, data and skills) and the `ds` CLI installed in `node_modules`.",
   },
 ];
 

@@ -1,4 +1,4 @@
-import { Stack, TextField } from "@ds";
+import { Stack, TextField } from "@acme/ds";
 
 export function Vertical() {
   return (

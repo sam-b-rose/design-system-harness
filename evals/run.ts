@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
-import { fromRoot, root } from "../cli/lib/paths";
+import { fromRoot, root } from "../scripts/repo";
 import {
   agentCommandLine,
   agentPrompt,
