@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import system from "../packages/ds/harness.config";
@@ -37,6 +38,21 @@ test("@acme/ds ships compiled output and agent-facing data, not its source", () 
   const manifest = JSON.parse(read("packages/ds/package.json"));
   assert.ok(!manifest.files.includes("src"), "files must not include src");
   assert.doesNotMatch(JSON.stringify(manifest.exports), /src\//);
+});
+
+test("@acme/ds renders in plain Node, the way SSR frameworks load it", () => {
+  const script = [
+    `import { createElement } from "react";`,
+    `import { renderToString } from "react-dom/server";`,
+    `import { TextField } from "${DESIGN_SYSTEM}";`,
+    `import.meta.resolve("${DESIGN_SYSTEM}/tokens.css");`,
+    `console.log(renderToString(createElement(TextField, { label: "Email" })));`,
+  ].join("\n");
+  const html = execFileSync(process.execPath, ["--input-type=module", "-e", script], {
+    cwd: fromRoot(PLAYGROUND_DIR),
+    encoding: "utf8",
+  });
+  assert.match(html, /<label[^>]*>Email<\/label>/);
 });
 
 test("the playground installs the design system and the CLI like a consumer app", () => {

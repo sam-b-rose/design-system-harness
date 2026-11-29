@@ -237,6 +237,7 @@ function generate(): Map<string, string> {
   const data: DesignSystemData = {
     package: PACKAGE_NAME,
     layoutComponent: system.layoutComponent,
+    stylesheet: `${PACKAGE_NAME}/tokens.css`,
     exports: EXPORTS,
     notExported: system.knownHallucinations,
   };

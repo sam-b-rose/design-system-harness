@@ -42,7 +42,7 @@ src/pages/LoginForm.tsx:1:10  ds/no-unknown-imports
 | `@acme/ds` (`packages/ds/`) | Compiled components and tokens (`dist/`: JavaScript, type declarations and `tokens.css`), plus everything agents read: generated docs, `data/exports.json` and `data/tokens.json`, the skills, the `AGENTS.md` block and the `ds add` templates | Dependency |
 | `@acme/ds-cli` (`packages/ds-cli/`) | The `ds` bin: the CLI, the checks, the edit hook and the MCP server. It reads all of its data from the installed `@acme/ds`, so the docs always match the components the app has | Dev dependency |
 
-`@acme/ds` does not ship its source, and the harness never reads it. `pnpm build:ds` compiles `src/` to `dist/`. It runs on `pnpm install` and before `dev`, `build`, `typecheck`, `lint` and `test`.
+`@acme/ds` does not ship its source, and the harness never reads it. `pnpm build:ds` compiles `src/` to `dist/` as plain ES modules that Node can load, so it works with SSR frameworks that leave `node_modules` out of the server bundle. It runs on `pnpm install` and before `dev`, `build`, `typecheck`, `lint` and `test`. The JavaScript does not import CSS: an app imports `@acme/ds/tokens.css` once in its entry file, as `playground/src/main.tsx` does. `TextField` is marked `"use client"` for React Server Components.
 
 `playground/` uses them the way any app would. It depends on both packages, and `pnpm ds init playground` wrote its `AGENTS.md`, `.claude/skills/`, edit hook and `ds.config.ts`. A test fails if those files fall behind what `ds init` writes. Neither package is published yet.
 
@@ -60,7 +60,7 @@ Every Do and Don't rule has an ID, such as `button/one-primary`. That makes rule
 
 ### Map: `AGENTS.md` and `llms.txt`
 
-`ds init` writes the block in `packages/ds/templates/AGENTS.md` into the app's `AGENTS.md`, between `ds:begin` and `ds:end` markers. It is under 60 lines: four rules, the commands, and which skill to read for the task. A test keeps it that short. The root `AGENTS.md` is the guide for working on the design system itself. `packages/ds/docs/llms.txt` indexes the generated docs and lists every export, plus the names agents commonly invent that do not exist.
+`ds init` writes the block in `packages/ds/templates/AGENTS.md` into the app's `AGENTS.md`, between `ds:begin` and `ds:end` markers. It is under 60 lines: five rules, the commands, and which skill to read for the task. A test keeps it that short. The root `AGENTS.md` is the guide for working on the design system itself. `packages/ds/docs/llms.txt` indexes the generated docs and lists every export, plus the names agents commonly invent that do not exist.
 
 ### Recipes: `packages/ds/skills/`
 
@@ -143,7 +143,7 @@ Read these as single runs, not rates: agents are not deterministic, and five tas
 
 ## What this example leaves out
 
-- **Publishing.** Both packages are private workspace packages. The `ds` bin runs the CLI's TypeScript through tsx, so publishing `@acme/ds-cli` would need a build step. `@acme/ds` compiles its imports without file extensions, so it works with bundlers such as Vite but not directly in Node, and its type declarations import `tokens.css`, so apps need a `*.css` module declaration such as `vite/client`. `ds check` uses the CLI's TypeScript version, not the app's, and does not follow a root `tsconfig.json` that only lists `references`.
+- **Publishing.** Both packages are private workspace packages. The `ds` bin runs the CLI's TypeScript through tsx, so publishing `@acme/ds-cli` would need a build step. `ds check` uses the CLI's TypeScript version, not the app's, and does not follow a root `tsconfig.json` that only lists `references`.
 - **Visual regression.** `--visual` catches pages that break, not pages that look wrong. It does not compare screenshots against a reference.
 - **Composition and journey rules.** The rules cover single components. Rules for how components combine into templates and flows have no format here yet.
 - **An LLM grader.** Intent checks are deterministic matches on JSX. They can't judge copy or visual hierarchy.

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { token } from "../../tokens/tokens";
+import { token } from "../../tokens/tokens.js";
 
 export interface AlertProps {
   /** The message body. */

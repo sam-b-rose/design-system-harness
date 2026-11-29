@@ -18,6 +18,7 @@ export const noUnknownImports: Rule.RuleModule = {
     return {
       ImportDeclaration(node) {
         const source = String(node.source.value);
+        if (source === designSystem().stylesheet) return;
         if (source.startsWith(`${designSystem().package}/`)) {
           context.report({
             node: node.source,

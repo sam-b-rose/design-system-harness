@@ -9,6 +9,7 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./tokens.css": "./dist/tokens/tokens.css",
     "./package.json": "./package.json"
   },
   "files": [

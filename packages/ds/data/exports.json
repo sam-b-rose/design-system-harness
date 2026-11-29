@@ -1,6 +1,7 @@
 {
   "package": "@acme/ds",
   "layoutComponent": "Stack",
+  "stylesheet": "@acme/ds/tokens.css",
   "exports": [
     {
       "name": "Alert",

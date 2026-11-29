@@ -22,6 +22,7 @@ test("ds/no-unknown-imports", () => {
     valid: [
       `import { ${exportNames().join(", ")} } from "${alias}";`,
       `import { Widget } from "another-library";`,
+      `import "${alias}/tokens.css";`,
     ],
     invalid: [
       ...Object.entries(knownHallucinations).map(([name, replacement]) => ({

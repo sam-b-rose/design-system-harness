@@ -40,7 +40,7 @@ task needs.
 
 | Layer | Loaded | Size |
 | --- | --- | --- |
-| The app's `AGENTS.md` block | Every session | 49 lines: four rules, the commands, which skill to read |
+| The app's `AGENTS.md` block | Every session | 51 lines: five rules, the commands, which skill to read |
 | `.claude/skills/<task>/SKILL.md` | When the task matches | 40 to 60 lines: rules and the workflow |
 | `.claude/skills/build-ui/references/*.md` | Only the row the routing table names | 40 to 100 lines each |
 | `ds docs get <Component>`, `ds tokens list`, `ds docs search` | Just before the agent uses a component or token | One component, about 50 lines |

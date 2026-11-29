@@ -13,6 +13,8 @@ It is not in your training data. Look things up; do not guess.
    from `@acme/ds`. `pnpm ds tokens list` prints every token.
 4. **A task is not complete until `ds check` passes.** Run `pnpm ds check`, fix
    every problem it reports, and run it again.
+5. **Import the stylesheet once.** The app's entry file imports
+   `@acme/ds/tokens.css`. Pages and components never import it.
 
 Read the skill for your task before you start:
 
