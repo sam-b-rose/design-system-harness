@@ -28,7 +28,7 @@ flowchart TB
 | Recipes | Step-by-step workflows | `packages/ds/skills/`, copied to an app's `.claude/skills/` by `ds init` |
 | Ingredients | System data, loaded on demand | `packages/ds/docs/` and `packages/ds/data/`, compiled from the system by `scripts/build-docs.ts` |
 | Equipment | How the agent reaches the system, and how checks run unasked | `@acme/ds-cli` (`packages/ds-cli/`): the `ds` CLI, `ds mcp`, and the edit hook (`.claude/settings.json` → `ds hook`) |
-| Tier 1: checks | Catch mechanical errors in the session | `packages/ds-cli/checks/`: `tsc`, lint rules, audits, `--visual` render and accessibility |
+| Tier 1: checks | Catch mechanical errors in the session | `packages/ds-cli/checks/`: `tsc`, lint rules, audits |
 | Tier 2: evals | Measure consistency and judgment over time | `evals/`: tasks with intent checks, runs, a team baseline |
 
 The harness works through two mechanisms.
@@ -58,6 +58,5 @@ lines. A login form needs three of them: Button, Stack and TextField.
 | Token-only styling | `ds/no-raw-values` in `style`, `className` and CSS files | `packages/ds-cli/checks/rules/no-raw-values.ts`, `packages/ds-cli/checks/css-raw-values.ts` |
 | One layout primitive | `ds/prefer-stack` | `packages/ds-cli/checks/rules/prefer-stack.ts` |
 | Component rules | `audit/textfield-label`, `audit/one-primary-button`, each citing its rule ID | `packages/ds-cli/checks/audit/` |
-| Accessibility | `a11y/<axe rule>` on the rendered page | `packages/ds-cli/checks/visual.ts` |
 | No way around them | Inline `eslint-disable` comments are ignored | `packages/ds-cli/checks/lint.ts` |
 | Checks run unasked | The edit hook runs `ds check` on every file the agent writes | `.claude/settings.json`, `packages/ds-cli/cli/hook.ts` |

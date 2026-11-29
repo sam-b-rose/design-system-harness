@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { formatReport, resolveTargets, runCheck } from "../checks";
-import { runVisualCheck } from "../checks/visual";
 import { runHook } from "./hook";
 import { getComponentDoc } from "./lib/docs";
 import { designSystem } from "./lib/exports";
@@ -19,8 +18,7 @@ const USAGE = `Usage: ds <command>
   ds exports                       List everything ${designSystem().package} exports
   ds tokens list [--category <c>]  List design tokens
   ds add <${listTemplates().join("|")}> <name>          Create a starting file in ${PAGES_DIR}/
-  ds check [path...] [--visual]    Type-check, lint and audit files (default: ${include.join(", ")})
-                                     --visual also renders each page in a browser and saves a screenshot
+  ds check [path...]               Type-check, lint and audit files (default: ${include.join(", ")})
   ds init [dir] [--mcp]            Set up AGENTS.md, skills and the edit hook in a repo (default: .)
   ds hook                          Run ds check on the file in a PostToolUse hook payload on stdin
   ds mcp                           Start the MCP server on stdio
@@ -73,15 +71,9 @@ async function main(args: string[]): Promise<void> {
   }
 
   if (command === "check") {
-    const { files, missing } = resolveTargets(rest.filter((arg) => arg !== "--visual"));
+    const { files, missing } = resolveTargets(rest);
     if (missing.length > 0) fail(`Path not found: ${missing.join(", ")}`, 2);
     const violations = await runCheck(files);
-    if (rest.includes("--visual")) {
-      const visual = await runVisualCheck(files);
-      if (!visual.ok) fail(visual.message, 2);
-      violations.push(...visual.violations);
-      console.log(`Screenshots: ${visual.screenshots.join(", ") || "no pages to render"}\n`);
-    }
     console.log(formatReport(violations, files.length));
     process.exit(violations.length === 0 ? 0 : 1);
   }

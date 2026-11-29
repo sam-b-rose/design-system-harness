@@ -104,16 +104,8 @@ Every Do and Don't rule has an ID, such as `button/one-primary`. That makes rule
 | | `ds/prefer-stack` | Host elements styled with flex, grid or gap |
 | Audit (`checks/audit/`) | `audit/textfield-label` | A `TextField` without a visible label |
 | | `audit/one-primary-button` | More than one primary `Button` in a file |
-| Browser (`--visual`) | `visual/render-error` | A page that throws or renders nothing |
-| | `a11y/<axe rule>` | Accessibility violations found by axe-core on the rendered page |
 
 Inline `eslint-disable` comments are ignored. The exit code is 0 for no problems, 1 for problems, and 2 when the check could not run.
-
-`--visual` starts the app's Vite server, opens each checked page in `src/pages/` in headless Chromium, runs axe-core and saves a screenshot to `.screenshots/`. It needs Playwright, which is not a dependency:
-
-```bash
-pnpm add -D playwright && pnpm exec playwright install chromium
-```
 
 `tests/guardrails.test.ts` keeps the checks honest. Each eval task has a good fixture that must pass, and a bad fixture per failure mode that must be caught by the right rule. The test also writes each known hallucination from `packages/ds/harness.config.ts` into a fixture and checks that the error names the real component.
 
@@ -144,7 +136,7 @@ Read these as single runs, not rates: agents are not deterministic, and five tas
 ## What this example leaves out
 
 - **Publishing.** Both packages are private workspace packages. The `ds` bin runs the CLI's TypeScript through tsx, so publishing `@acme/ds-cli` would need a build step. `ds check` uses the CLI's TypeScript version, not the app's, and does not follow a root `tsconfig.json` that only lists `references`.
-- **Visual regression.** `--visual` catches pages that break, not pages that look wrong. It does not compare screenshots against a reference.
+- **Browser checks.** `ds check` reads the code and never renders it, so it can't catch runtime errors, accessibility problems on the rendered page or visual regressions.
 - **Composition and journey rules.** The rules cover single components. Rules for how components combine into templates and flows have no format here yet.
 - **An LLM grader.** Intent checks are deterministic matches on JSX. They can't judge copy or visual hierarchy.
 
@@ -157,7 +149,7 @@ Read these as single runs, not rates: agents are not deterministic, and five tas
 | `pnpm ds exports` | Prints the allow-list of exports |
 | `pnpm ds tokens list [--category color]` | Prints design tokens |
 | `pnpm ds add <page\|form> <name>` | Creates a starting file in the app's `src/pages/` |
-| `pnpm ds check [path...] [--visual]` | Runs the tier 1 checks on the folders `ds.config.ts` includes, or the given paths |
+| `pnpm ds check [path...]` | Runs the tier 1 checks on the folders `ds.config.ts` includes, or the given paths |
 | `pnpm ds mcp` | Starts the read-only MCP server on stdio |
 | `pnpm ds init [dir] [--mcp]` | Writes an app's `ds.config.ts`, `AGENTS.md` block, skills, edit hook and optionally `.mcp.json`. Rerun it to refresh them |
 | `pnpm docs:build` / `pnpm docs:check` | Compiles the generated docs / fails if they are out of date |
