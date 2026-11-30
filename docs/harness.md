@@ -6,17 +6,21 @@ agent, constrains its choices and verifies its output.
 
 ```mermaid
 flowchart TB
+    subgraph pkg["@acme/ds (packages/ds)"]
+        system[("<b>System</b><br/>src")] -- "pnpm docs:build" --> ingredients[("<b>Ingredients</b><br/>docs, data")]
+        guidance[("templates/AGENTS.md<br/>skills")]
+    end
+    guidance -- "ds init" --> map & recipe
     task([UI task]) --> map
-    subgraph session["One agent session"]
+    subgraph session["One agent session, in the app"]
         map["<b>Map</b><br/>AGENTS.md"] --> recipe["<b>Recipe</b><br/>.claude/skills/build-ui"]
-        recipe --> retrieve["<b>Equipment</b><br/>ds docs get · ds exports · ds tokens list"]
+        recipe --> retrieve["<b>Equipment</b><br/>@acme/ds-cli: ds docs get · ds docs search · ds exports · ds tokens list"]
         retrieve --> write["Write the code<br/>ds add, then edit"]
         write --> check{"<b>Tier 1: checks</b><br/>ds check, run by the edit hook"}
         check -- "problems, each naming the fix" --> write
     end
     check -- passes --> done([Done])
-    system[("<b>System</b><br/>packages/ds")] -- "pnpm docs:build" --> ingredients[("<b>Ingredients</b><br/>packages/ds/docs, data")]
-    ingredients -.-> retrieve
+    ingredients -. "installed @acme/ds" .-> retrieve
     done -.-> evals["<b>Tier 2: evals</b><br/>pnpm evals, scored against<br/>evals/baseline.json"]
     evals -. "where the system or<br/>the harness needs work" .-> system
 ```
