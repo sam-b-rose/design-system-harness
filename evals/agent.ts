@@ -229,6 +229,12 @@ function readAgentOutput(stdout: string, stderr: string): Omit<AgentRun, "exitCo
   }
 }
 
+function snippetAt(source: string, line: number): string {
+  const lines = source.split("\n").slice(line - 1, line + 3).map((text) => text.trim());
+  const end = lines.findIndex((text) => text.includes(">"));
+  return lines.slice(0, end === -1 ? 1 : end + 1).join(" ");
+}
+
 export async function scoreWorkspace(workspace: string, task: Task): Promise<Score> {
   const scoringDir = fromRoot(SCORING_DIR, basename(workspace));
   rmSync(scoringDir, { recursive: true, force: true });
@@ -239,7 +245,7 @@ export async function scoreWorkspace(workspace: string, task: Task): Promise<Sco
   const violations = (await runCheck(files)).map((violation) => ({
     ...violation,
     file: fromRoot(original(violation.file)),
-    snippet: readFileSync(violation.file, "utf8").split("\n")[violation.line - 1]?.trim() ?? "",
+    snippet: snippetAt(readFileSync(violation.file, "utf8"), violation.line),
   }));
   const pagesDir = join(scoringDir, "pages");
   const written = files

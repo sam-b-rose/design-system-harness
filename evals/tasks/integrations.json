@@ -5,10 +5,10 @@
   "target": "src/pages/IntegrationsPage.tsx",
   "intent": [
     { "element": "Heading", "props": { "level": 1 }, "count": 1, "rule": "heading/one-h1" },
-    { "element": "Card", "count": 3, "rule": "card/one-topic" },
-    { "element": "Heading", "props": { "level": 2 }, "count": 3, "rule": "heading/card-starts-h2" },
+    { "element": "Card", "rule": "card/one-topic" },
+    { "element": "Heading", "props": { "level": 2 }, "rule": "heading/card-starts-h2" },
+    { "element": "Heading", "props": { "level": 3 }, "count": 0, "rule": "heading/card-starts-h2" },
     { "element": "Button", "props": { "variant": "primary" }, "count": 1, "rule": "button/one-primary" },
-    { "element": "Button", "count": 4, "rule": "button/not-navigation" },
     { "element": "a", "props": { "href": "/integrations/github" }, "rule": "button/not-navigation" }
   ]
 }

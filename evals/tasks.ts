@@ -83,7 +83,7 @@ export function intentSnippet(source: string, check: IntentCheck): string {
   const matching = named.filter((element) => matches(element, check));
   const tooMany = check.count !== undefined && matching.length > check.count;
   const example = tooMany ? matching.at(-1) : named.find((element) => !matches(element, check));
-  return example?.line ?? `no <${check.element}> in the file`;
+  return example?.line ?? `${matching.length} matching <${check.element}> in the file`;
 }
 
 export function describeIntent(check: IntentCheck): string {
