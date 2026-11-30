@@ -94,7 +94,10 @@ const results = await Promise.all(tasks.map(runTask));
 const passedCount = results.filter((result) => result.passed).length;
 const date = new Date().toISOString().slice(0, 10);
 const models = [...new Set(results.flatMap((result) => result.models))];
-const fileName = `${[date, variant, model ?? ""].filter(Boolean).join("-")}.json`;
+const runName = [date, variant, model ?? ""].filter(Boolean).join("-");
+let runNumber = 1;
+while (existsSync(`${RESULTS_DIR}/${runName}-run${runNumber}.json`)) runNumber++;
+const fileName = `${runName}-run${runNumber}.json`;
 const report = {
   generatedBy: "evals/run.ts",
   date,

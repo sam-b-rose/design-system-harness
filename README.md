@@ -128,7 +128,7 @@ Inline `eslint-disable` comments are ignored. The exit code is 0 for no problems
 - **`ds check`:** did the agent follow the rules?
 - **Intent checks:** did it make the right choices? Each task in `evals/tasks/` lists the JSX the result should contain. For example, the account page needs exactly one `<Heading level={1}>` and exactly one primary `Button`, so "Delete account" must not be a second primary action. Most intent checks name the guidance rule they measure.
 
-Results go to `evals/results/`. `pnpm evals --save-baseline` records the team baseline in `evals/baseline.json`. Later runs report each task that regressed or improved against it, which shows where the system or the harness needs work. The committed baseline is from one `claude-haiku-5-5` run.
+Results go to `evals/results/`, one file per run, numbered so repeat runs on the same day are kept. `pnpm evals --save-baseline` records the team baseline in `evals/baseline.json`. Later runs report each task that regressed or improved against it, which shows where the system or the harness needs work. The committed baseline is from one `claude-haiku-5-5` run.
 
 `pnpm evals --no-harness` runs the same tasks without the harness: the agent gets the playground and the design system as a compiled package in `node_modules`, the way most apps consume one. `pnpm evals:compare [task]` runs one task both ways and writes a side-by-side report with the code the agent wrote to [evals/compare/](evals/compare/README.md).
 
