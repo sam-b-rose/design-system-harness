@@ -130,7 +130,21 @@ Inline `eslint-disable` comments are ignored. The exit code is 0 for no problems
 
 Results go to `evals/results/`, one file per run, numbered so repeat runs on the same day are kept. `pnpm evals --save-baseline` records the team baseline in `evals/baseline.json`. Later runs report each task that regressed or improved against it, which shows where the system or the harness needs work. The committed baseline is from one `claude-haiku-5-5` run.
 
-`pnpm evals --no-harness` runs the same tasks without the harness: the agent gets the playground and the design system as a compiled package in `node_modules`, the way most apps consume one. `pnpm evals:compare [task]` runs one task both ways and writes a side-by-side report with the code the agent wrote to [evals/compare/](evals/compare/README.md).
+`--variant` picks how much of the harness the agent gets. Each layer adds to the one before:
+
+| Variant | What the agent gets |
+| --- | --- |
+| `none` (or `--no-harness`) | The playground and `@acme/ds` as a compiled package in `node_modules` (JavaScript and type declarations), the way most apps consume one |
+| `docs` | Plus the generated docs and data in the package (`llms.txt`, per-component docs, tokens) |
+| `docs-cli` | Plus the `ds` CLI, `ds.config.ts` and the `ds add` templates |
+| `docs-cli-agents` | Plus `AGENTS.md` and the skills, with no edit hook |
+| `full` (the default) | Plus the edit hook |
+
+`--runs <n>` runs each task n times, each in a fresh workspace, and `--concurrency <n>` (default 4) limits how many agents run at once. With several runs, the baseline stores each task's pass rate, and a task is reported as `REGRESSED` when its pass rate drops by more than one run out of n.
+
+`pnpm evals:matrix --models <id,...> --variants <name,...> --runs <n>` runs every combination and writes every run, the harness commit and the `claude` version to `evals/results/<date>-matrix.json`, with summary tables in `<date>-matrix.md`. `--include <file>` adds the runs from an earlier matrix of the same commit, and `--baseline-model <id>` saves that model's `full` runs as the baseline.
+
+`pnpm evals:compare [task]` runs one task with `none` and `full` and writes a side-by-side report with the code the agent wrote to a new folder in [evals/compare/](evals/compare/).
 
 Neither command runs in CI, because both need an agent CLI and credentials. `evals/config.ts` sets the agent command, which defaults to the `claude` CLI. `--model <id>` picks the model.
 
@@ -167,7 +181,8 @@ Read these as single runs, not rates: agents are not deterministic, and five tas
 | `pnpm docs:build` / `pnpm docs:check` | Compiles the generated docs / fails if they are out of date |
 | `pnpm test` | Tests the checks, the guardrail fixtures, rule IDs, the CLI, the MCP server, the hook and the agent-facing files |
 | `pnpm typecheck` / `pnpm lint` | `tsc --noEmit` over the repo and the playground / `ds check` on the component examples and the playground |
-| `pnpm evals [--no-harness] [--save-baseline] [--model <id>] [task...]` | Runs the tier 2 evals with a real agent |
+| `pnpm evals [--variant <name>] [--runs <n>] [--concurrency <n>] [--save-baseline] [--model <id>] [task...]` | Runs the tier 2 evals with a real agent |
+| `pnpm evals:matrix --models <id,...> --variants <name,...> [--runs <n>] [task...]` | Runs the evals for every model and variant and writes summary tables |
 | `pnpm evals:compare [--model <id>] [task]` | Runs one task with and without the harness |
 | `pnpm build:ds` | Compiles `@acme/ds` to `packages/ds/dist/` |
 | `pnpm dev` / `pnpm build` | Runs / builds the playground with Vite |

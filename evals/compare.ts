@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { formatReport } from "../packages/ds-cli/checks";
 import { fromRoot } from "../scripts/repo";
 import {
@@ -20,13 +20,13 @@ const DEFAULT_TASK = "login-form";
 
 const VARIANTS: { variant: Variant; title: string; setup: string }[] = [
   {
-    variant: "no-harness",
+    variant: "none",
     title: "No harness",
     setup:
       "The playground, with the design system installed as a compiled package in `node_modules` (JavaScript and type declarations). No design system source, no `AGENTS.md`, no skill, no `ds` CLI, no generated docs, no edit hook.",
   },
   {
-    variant: "harness",
+    variant: "full",
     title: "Harness",
     setup: "The playground as `ds init` sets it up: `AGENTS.md`, the skills and the edit hook, with `@acme/ds` (compiled, with its generated docs, data and skills) and the `ds` CLI installed in `node_modules`.",
   },
@@ -66,6 +66,7 @@ function variantReport(result: Result, task: Task, date: string): string {
       `- Agent exit code: ${result.run.exitCode ?? "did not start"}`,
       `- Turns: ${result.run.turns ?? "not reported"}`,
       `- Duration: ${result.run.seconds}s`,
+      `- Cost: ${result.run.costUsd === null ? "not reported" : `$${result.run.costUsd.toFixed(2)}`}`,
       `- \`ds check\`: ${outcome(result)}`,
       `- Intent: ${intentOutcome(result, task)}`,
     ].join("\n"),
@@ -106,20 +107,24 @@ const results = await Promise.all(
   VARIANTS.map(async ({ variant, title, setup }): Promise<Result> => {
     const workspace = createWorkspace(variant);
     const run = await runAgent(workspace, agentPrompt(task), model);
-    const score = await scoreWorkspace(workspace, task, variant);
+    const score = await scoreWorkspace(workspace, task);
     rmSync(workspace, { recursive: true, force: true });
     return { variant, title, setup, run, score };
   }),
 );
 
 const date = new Date().toISOString().slice(0, 10);
-mkdirSync(RESULTS_DIR, { recursive: true });
+const runName = [date, task.id, model ?? ""].filter(Boolean).join("-");
+let runNumber = 1;
+while (existsSync(`${RESULTS_DIR}/${runName}-run${runNumber}`)) runNumber++;
+const outputDir = `${RESULTS_DIR}/${runName}-run${runNumber}`;
+mkdirSync(outputDir, { recursive: true });
 for (const result of results) {
-  writeFileSync(`${RESULTS_DIR}/${result.variant}.md`, variantReport(result, task, date));
-  console.log(`${result.title}: ${outcome(result)} (${result.run.turns ?? "?"} turns, ${result.run.seconds}s)`);
+  writeFileSync(`${outputDir}/${result.variant}.md`, variantReport(result, task, date));
+  console.log(`${result.title}: ${outcome(result)}, intent ${intentOutcome(result, task)} (${result.run.turns ?? "?"} turns, ${result.run.seconds}s)`);
 }
-writeFileSync(`${RESULTS_DIR}/README.md`, summary(results, task, date));
-console.log("Wrote evals/compare/README.md, harness.md and no-harness.md.");
+writeFileSync(`${outputDir}/README.md`, summary(results, task, date));
+console.log(`Wrote README.md, none.md and full.md to evals/compare/${runName}-run${runNumber}/.`);
 
 const agentFailed = results.some((result) => result.run.exitCode !== 0);
 process.exit(agentFailed ? 1 : 0);
