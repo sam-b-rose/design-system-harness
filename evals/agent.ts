@@ -98,13 +98,7 @@ export function createWorkspace(variant: Variant): string {
   linkDependencies(workspace, variant);
   installDesignSystem(workspace, variant);
 
-  if (variant === "no-harness") {
-    removeHarnessFromManifest(workspace);
-  } else {
-    for (const copy of config.agent.instructionFileCopies) {
-      cpSync(join(workspace, "AGENTS.md"), join(workspace, copy));
-    }
-  }
+  if (variant === "no-harness") removeHarnessFromManifest(workspace);
   return workspace;
 }
 

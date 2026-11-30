@@ -15,6 +15,5 @@ export default {
       "--strict-mcp-config",
       "--disable-slash-commands",
     ],
-    instructionFileCopies: ["CLAUDE.md"],
   },
 };
