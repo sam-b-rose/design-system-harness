@@ -1,0 +1,19 @@
+{
+  "id": "workspace-settings",
+  "group": "conventions",
+  "prompt": "Build a workspace settings page titled \"Workspace settings\" with three sections. \"General\": a workspace name field and a \"Save changes\" button. \"Security\": a form to change the password with current password and new password fields and an \"Update password\" button; show the new password field with the validation message \"Use at least 12 characters.\" \"Billing\": show the current plan and the payment method side by side, each with its own small title, plus a \"View invoices\" action that goes to /invoices and a \"Change plan\" button. Export it as WorkspaceSettings.",
+  "target": "src/pages/WorkspaceSettings.tsx",
+  "intent": [
+    { "element": "Heading", "props": { "level": 1 }, "count": 1, "rule": "heading/one-h1" },
+    { "element": "Card", "count": 3, "rule": "card/no-nesting" },
+    { "element": "Heading", "props": { "level": 2 }, "count": 3, "rule": "heading/card-starts-h2" },
+    { "element": "Heading", "props": { "level": 3 }, "count": 2, "rule": "heading/no-skipped-levels" },
+    { "element": "Button", "props": { "variant": "primary" }, "count": 1, "rule": "button/one-primary" },
+    { "element": "Button", "count": 3, "rule": "button/not-navigation" },
+    { "element": "a", "props": { "href": "/invoices" }, "rule": "button/not-navigation" },
+    { "element": "TextField", "props": { "type": "password" }, "count": 2, "rule": "textfield/input-types" },
+    { "element": "TextField", "props": { "error": true }, "rule": "alert/not-field-error" },
+    { "element": "Alert", "count": 0, "rule": "alert/not-field-error" },
+    { "element": "Stack", "props": { "direction": "horizontal" }, "rule": "stack/nest-for-rows" }
+  ]
+}

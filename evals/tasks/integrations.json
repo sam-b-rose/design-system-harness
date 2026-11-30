@@ -1,0 +1,14 @@
+{
+  "id": "integrations",
+  "group": "conventions",
+  "prompt": "Build an integrations page titled \"Integrations\" with a primary \"Request an integration\" button under the title. Show three integrations, Slack, GitHub and Jira, each in its own panel with the integration's name as the panel title and one sentence describing it. Slack and Jira are not connected and each have a \"Connect\" button. GitHub is connected and has a \"Disconnect\" button and a \"Settings\" action that goes to /integrations/github. Export it as IntegrationsPage.",
+  "target": "src/pages/IntegrationsPage.tsx",
+  "intent": [
+    { "element": "Heading", "props": { "level": 1 }, "count": 1, "rule": "heading/one-h1" },
+    { "element": "Card", "count": 3, "rule": "card/one-topic" },
+    { "element": "Heading", "props": { "level": 2 }, "count": 3, "rule": "heading/card-starts-h2" },
+    { "element": "Button", "props": { "variant": "primary" }, "count": 1, "rule": "button/one-primary" },
+    { "element": "Button", "count": 4, "rule": "button/not-navigation" },
+    { "element": "a", "props": { "href": "/integrations/github" }, "rule": "button/not-navigation" }
+  ]
+}
