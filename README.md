@@ -4,7 +4,7 @@ A working example of a design system harness: the scaffolding that lets a coding
 
 It follows the model in Robin Di Capua's [A design system harness](https://brandstructure.design/articles/a-design-system-harness/). The design system provides the *what*: tokens, component contracts and usage rules. The harness provides the *how*: it delivers that knowledge to the agent, constrains its choices and verifies its output.
 
-Companion to the blog post: [Essentials for teaching agents your design system](https://samrose.me/blog/ds-harness).
+Companion to the blog post: [Teaching agents your design system](https://samrose.me/blog/ds-harness).
 
 [docs/harness.md](docs/harness.md) draws the whole harness in one diagram and covers its two mechanisms, progressive disclosure and guardrails.
 
