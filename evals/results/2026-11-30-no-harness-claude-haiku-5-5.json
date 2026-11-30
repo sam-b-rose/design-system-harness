@@ -1,0 +1,106 @@
+{
+  "generatedBy": "evals/run.ts",
+  "date": "2026-11-30",
+  "variant": "no-harness",
+  "agent": "claude -p {prompt} --output-format json --permission-mode acceptEdits --allowedTools Bash(pnpm *) --setting-sources project --strict-mcp-config --disable-slash-commands --model claude-haiku-5-5",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "passed": 4,
+  "total": 5,
+  "results": [
+    {
+      "task": "account-page",
+      "passed": true,
+      "problems": 0,
+      "intentMet": 4,
+      "intentTotal": 4,
+      "agentExitCode": 0,
+      "targetWritten": true,
+      "turns": 13,
+      "seconds": 22,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "unmetIntent": [],
+      "violations": []
+    },
+    {
+      "task": "empty-state",
+      "passed": false,
+      "problems": 2,
+      "intentMet": 4,
+      "intentTotal": 4,
+      "agentExitCode": 0,
+      "targetWritten": true,
+      "turns": 10,
+      "seconds": 21,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "unmetIntent": [],
+      "violations": [
+        {
+          "rule": "ds/prefer-stack",
+          "file": "playground/src/pages/EmptyState.tsx",
+          "line": 5,
+          "message": "Raw <div> with flex, grid or gap styling (rule stack/no-flex-div). Use Stack for layout and spacing (see: ds docs get Stack)."
+        },
+        {
+          "rule": "ds/no-raw-values",
+          "file": "playground/src/pages/EmptyState.tsx",
+          "line": 15,
+          "message": "Hard-coded size \"480px\". Use a size token, e.g. token(\"space.xs\") (see: ds tokens list)."
+        }
+      ]
+    },
+    {
+      "task": "login-form",
+      "passed": true,
+      "problems": 0,
+      "intentMet": 5,
+      "intentTotal": 5,
+      "agentExitCode": 0,
+      "targetWritten": true,
+      "turns": 11,
+      "seconds": 23,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "unmetIntent": [],
+      "violations": []
+    },
+    {
+      "task": "settings-card",
+      "passed": true,
+      "problems": 0,
+      "intentMet": 4,
+      "intentTotal": 4,
+      "agentExitCode": 0,
+      "targetWritten": true,
+      "turns": 9,
+      "seconds": 16,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "unmetIntent": [],
+      "violations": []
+    },
+    {
+      "task": "signup-form",
+      "passed": true,
+      "problems": 0,
+      "intentMet": 4,
+      "intentTotal": 4,
+      "agentExitCode": 0,
+      "targetWritten": true,
+      "turns": 17,
+      "seconds": 34,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "unmetIntent": [],
+      "violations": []
+    }
+  ]
+}
