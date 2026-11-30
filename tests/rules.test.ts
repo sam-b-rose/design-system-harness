@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import parser from "@typescript-eslint/parser";
 import { RuleTester } from "eslint";
-import system from "../packages/ds/harness.config";
+import system from "../packages/ds/system";
 import { DESIGN_SYSTEM } from "../packages/ds-cli/cli/lib/paths";
 import { exportNames } from "../packages/ds-cli/cli/lib/exports";
 import { onePrimaryButton } from "../packages/ds-cli/checks/audit/one-primary-button";
@@ -14,7 +14,7 @@ const ruleTester = new RuleTester({
   languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
 });
 
-const { knownHallucinations, layoutComponent } = system;
+const { knownHallucinations } = system;
 const alias = DESIGN_SYSTEM;
 
 test("ds/no-unknown-imports", () => {
@@ -85,7 +85,7 @@ test("ds/no-raw-values", () => {
 });
 
 test("ds/prefer-stack", () => {
-  const message = `Raw <div> with flex, grid or gap styling (rule stack/no-flex-div). Use ${layoutComponent} for layout and spacing (see: ds docs get ${layoutComponent}).`;
+  const message = `Raw <div> with flex, grid or gap styling (rule stack/no-flex-div). Use Stack for layout and spacing (see: ds docs get Stack).`;
   ruleTester.run("prefer-stack", preferStack, {
     valid: [
       `const a = <Stack gap="md"><p>text</p></Stack>;`,

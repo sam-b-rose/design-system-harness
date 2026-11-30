@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import ts from "typescript";
-import system from "../packages/ds/harness.config";
+import system from "../packages/ds/system";
 import { componentDocPath } from "../packages/ds-cli/cli/lib/docs";
 import { EXPORTS_DATA, type DesignSystemData, type DsExport } from "../packages/ds-cli/cli/lib/exports";
 import { TOKENS_DATA, type FlatToken } from "../packages/ds-cli/cli/lib/tokens";
@@ -236,7 +236,6 @@ function generate(): Map<string, string> {
   for (const doc of docs) files.set(`${DS_DIR}/${componentDocPath(doc.name)}`, doc.markdown);
   const data: DesignSystemData = {
     package: PACKAGE_NAME,
-    layoutComponent: system.layoutComponent,
     stylesheet: `${PACKAGE_NAME}/tokens.css`,
     exports: EXPORTS,
     notExported: system.knownHallucinations,

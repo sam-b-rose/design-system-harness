@@ -57,7 +57,7 @@ lines. A login form needs three of them: Button, Stack and TextField.
 
 | Guardrail | Enforced by | Source |
 | --- | --- | --- |
-| Only real exports | `ds/no-unknown-imports`, with a named replacement for each known hallucination | `packages/ds-cli/checks/rules/no-unknown-imports.ts`, `packages/ds/harness.config.ts` |
+| Only real exports | `ds/no-unknown-imports`, with a named replacement for each known hallucination | `packages/ds-cli/checks/rules/no-unknown-imports.ts`, `packages/ds/system.ts` |
 | Only real props | `tsc`. Guessed props fail the type check. | Prop types in `packages/ds/` |
 | Token-only styling | `ds/no-raw-values` in `style`, `className` and CSS files | `packages/ds-cli/checks/rules/no-raw-values.ts`, `packages/ds-cli/checks/css-raw-values.ts` |
 | One layout primitive | `ds/prefer-stack` | `packages/ds-cli/checks/rules/prefer-stack.ts` |

@@ -1,5 +1,4 @@
 import type { Rule } from "eslint";
-import { designSystem } from "../../cli/lib/exports";
 
 const LAYOUT_DISPLAY = /^(inline-)?(flex|grid)$/;
 const GAP_PROPERTY = /^(gap|rowGap|columnGap)$/;
@@ -40,7 +39,6 @@ function hasLayoutClass(attribute: JsxAttribute): boolean {
 export const preferStack: Rule.RuleModule = {
   meta: { type: "problem", schema: [] },
   create(context) {
-    const layout = designSystem().layoutComponent;
     return {
       JSXOpeningElement(node: Rule.Node) {
         const element = node as unknown as JsxOpeningElement;
@@ -55,7 +53,7 @@ export const preferStack: Rule.RuleModule = {
         if (usesLayoutStyling) {
           context.report({
             node,
-            message: `Raw <${element.name.name}> with flex, grid or gap styling (rule stack/no-flex-div). Use ${layout} for layout and spacing (see: ds docs get ${layout}).`,
+            message: `Raw <${element.name.name}> with flex, grid or gap styling (rule stack/no-flex-div). Use Stack for layout and spacing (see: ds docs get Stack).`,
           });
         }
       },

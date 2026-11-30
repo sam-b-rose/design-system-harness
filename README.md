@@ -83,7 +83,7 @@ Every Do and Don't rule has an ID, such as `button/one-primary`. That makes rule
 
 ### Ingredients: `packages/ds/docs/` and `packages/ds/data/`
 
-`scripts/build-docs.ts` compiles per-component Markdown from the prop types (TSDoc), the `*.docs.md` files and the example files. It also writes the tokens reference, `llms.txt`, and the allow-list and token paths in the skill references. `data/exports.json` and `data/tokens.json` hold the exports, the known hallucinations from `packages/ds/harness.config.ts`, and the tokens, so the CLI and the checks never parse the design system source. `pnpm docs:check` fails in CI when a generated file is out of date.
+`scripts/build-docs.ts` compiles per-component Markdown from the prop types (TSDoc), the `*.docs.md` files and the example files. It also writes the tokens reference, `llms.txt`, and the allow-list and token paths in the skill references. `data/exports.json` and `data/tokens.json` hold the exports, the known hallucinations from `packages/ds/system.ts`, and the tokens, so the CLI and the checks never parse the design system source. `knownHallucinations` maps each component agents invent to the real one, which the source cannot tell an agent. Run `pnpm docs:build` after editing it. `pnpm docs:check` fails in CI when a generated file is out of date.
 
 ### Equipment: the `ds` CLI, the MCP server and the edit hook
 
@@ -119,7 +119,7 @@ Every Do and Don't rule has an ID, such as `button/one-primary`. That makes rule
 
 Inline `eslint-disable` comments are ignored. The exit code is 0 for no problems, 1 for problems, and 2 when the check could not run.
 
-`tests/guardrails.test.ts` keeps the checks honest. Each eval task has a good fixture that must pass, and a bad fixture per failure mode that must be caught by the right rule. The test also writes each known hallucination from `packages/ds/harness.config.ts` into a fixture and checks that the error names the real component.
+`tests/guardrails.test.ts` keeps the checks honest. Each eval task has a good fixture that must pass, and a bad fixture per failure mode that must be caught by the right rule. The test also writes each known hallucination from `packages/ds/system.ts` into a fixture and checks that the error names the real component.
 
 ### Verification, tier 2: evals (`evals/`)
 

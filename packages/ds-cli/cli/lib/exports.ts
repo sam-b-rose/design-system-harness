@@ -8,7 +8,6 @@ export interface DsExport {
 
 export interface DesignSystemData {
   package: string;
-  layoutComponent: string;
   stylesheet: string;
   exports: DsExport[];
   notExported: Record<string, string>;
