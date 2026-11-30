@@ -14,7 +14,7 @@ flowchart TB
     task([UI task]) --> map
     subgraph session["One agent session, in the app"]
         map["<b>Map</b><br/>AGENTS.md"] --> recipe["<b>Recipe</b><br/>.claude/skills/build-ui"]
-        recipe --> retrieve["<b>Equipment</b><br/>@acme/ds-cli: ds docs get · ds exports · ds tokens list"]
+        recipe --> retrieve["<b>Equipment</b><br/>@acme/ds-cli: ds docs get · ds docs search · ds exports · ds tokens list"]
         retrieve --> write["Write the code<br/>ds add, then edit"]
         write --> check{"<b>Tier 1: checks</b><br/>ds check, run by the edit hook"}
         check -- "problems, each naming the fix" --> write
