@@ -86,6 +86,20 @@ export function intentSnippet(source: string, check: IntentCheck): string {
   return example?.line ?? `${matching.length} matching <${check.element}> in the file`;
 }
 
+export function intentResult(source: string | null, task: Task) {
+  const unmet = source === null ? task.intent : unmetIntent(source, task.intent);
+  return {
+    intentPassed: source !== null && unmet.length === 0,
+    intentMet: task.intent.length - unmet.length,
+    intentTotal: task.intent.length,
+    unmetIntent: unmet.map((check) => ({
+      check: describeIntent(check),
+      rule: check.rule ?? null,
+      snippet: source === null ? "" : intentSnippet(source, check),
+    })),
+  };
+}
+
 export function describeIntent(check: IntentCheck): string {
   const props = Object.entries(check.props ?? {}).map(([name, value]) =>
     value === true ? name : typeof value === "string" ? `${name}="${value}"` : `${name}={${value}}`,

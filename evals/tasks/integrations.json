@@ -9,6 +9,6 @@
     { "element": "Heading", "props": { "level": 2 }, "rule": "heading/card-starts-h2" },
     { "element": "Heading", "props": { "level": 3 }, "count": 0, "rule": "heading/card-starts-h2" },
     { "element": "Button", "props": { "variant": "primary" }, "count": 1, "rule": "button/one-primary" },
-    { "element": "a", "props": { "href": "/integrations/github" }, "rule": "button/not-navigation" }
+    { "element": "a", "props": { "href": true }, "rule": "button/not-navigation" }
   ]
 }

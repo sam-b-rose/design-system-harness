@@ -15,7 +15,7 @@ import {
   type Variant,
 } from "./agent";
 import { readBaseline, saveBaseline } from "./baseline";
-import { loadTasks, type Task } from "./tasks";
+import { intentResult, loadTasks, type Task } from "./tasks";
 
 const RESULTS_DIR = fromRoot("evals/results");
 const DEFAULT_GROUP = "basic";
@@ -37,16 +37,37 @@ if (models.length === 0 || variants.length === 0 || tasks.length === 0) {
 
 const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
 const harnessSha = git("rev-parse", "HEAD");
-const harnessDirty = git("status", "--porcelain", "--untracked-files=no", "--", "packages", "playground", "evals/tasks").length > 0;
+const HARNESS_PATHS = ["packages", "playground", "evals/config.ts", "evals/agent.ts"];
+const harnessDirty = git("status", "--porcelain", "--untracked-files=no", "--", ...HARNESS_PATHS, "evals/tasks").length > 0;
 const claudeVersion = execFileSync(config.agent.command, ["--version"], { encoding: "utf8" }).trim();
+
+const taskById = new Map(loadTasks().map((task) => [task.id, task]));
+const earlierRuns: Record<string, string> = {};
+
+function promptChanged(sha: string, task: Task): boolean {
+  const before = JSON.parse(git("show", `${sha}:evals/tasks/${task.id}.json`));
+  return before.prompt !== task.prompt || before.target !== task.target;
+}
+
+function harnessChangedSince(sha: string): boolean {
+  if (harnessDirty || git("diff", "--name-only", sha, "HEAD", "--", ...HARNESS_PATHS).length > 0) return true;
+  const tasksThen = git("ls-tree", "--name-only", `${sha}:evals/tasks`).split("\n");
+  return [...taskById.values()].some((task) => tasksThen.includes(`${task.id}.json`) && promptChanged(sha, task));
+}
 
 function loadMatrix(file: string): RunResult[] {
   const previous = JSON.parse(readFileSync(fromRoot(file), "utf8"));
-  if (previous.harnessSha !== harnessSha || previous.harnessDirty || harnessDirty) {
-    console.error(`${file} was run against ${previous.harnessSha}${previous.harnessDirty ? " (dirty)" : ""}, not ${harnessSha}. Rerun it.`);
+  if (previous.harnessDirty || harnessChangedSince(previous.harnessSha)) {
+    console.error(`The harness or a task prompt changed since ${file} was run at ${previous.harnessSha}. Rerun it.`);
     process.exit(2);
   }
-  return previous.results;
+  Object.assign(earlierRuns, previous.earlierRuns, { [file]: previous.harnessSha });
+  return previous.results.map((result: RunResult) => {
+    const task = taskById.get(result.task);
+    if (!task) return result;
+    const intent = intentResult(result.source, task);
+    return { ...result, ...intent, passed: result.checkPassed && intent.intentPassed };
+  });
 }
 
 const resumed = values.resume ? loadMatrix(values.resume) : [];
@@ -61,7 +82,6 @@ const baseName = () => `${date}-matrix${fileNumber === 1 ? "" : `-${fileNumber}`
 while (existsSync(`${RESULTS_DIR}/${baseName()}.json`)) fileNumber++;
 const name = values.resume ? basename(values.resume, ".json") : baseName();
 
-const taskById = new Map(loadTasks().map((task) => [task.id, task]));
 const groupOf = (taskId: string) => taskById.get(taskId)?.group ?? DEFAULT_GROUP;
 const modelOf = (result: RunResult) => result.model ?? "default";
 
@@ -192,6 +212,7 @@ function write(results: RunResult[]): void {
     date,
     harnessSha,
     harnessDirty,
+    earlierRuns,
     claudeVersion,
     agent: agentCommandLine("<model>"),
     models: [...new Set(results.map(modelOf))],
