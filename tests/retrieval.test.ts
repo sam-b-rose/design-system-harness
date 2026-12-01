@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import system from "../packages/ds/harness.config";
+import system from "../packages/ds/system";
 import { listComponents } from "../scripts/source";
 import { getComponentDoc } from "../packages/ds-cli/cli/lib/docs";
 import { formatExports, formatTokens } from "../packages/ds-cli/cli/lib/format";

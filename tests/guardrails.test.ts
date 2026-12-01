@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { after, test } from "node:test";
-import system from "../packages/ds/harness.config";
+import system from "../packages/ds/system";
 import { runCheck } from "../packages/ds-cli/checks";
 import { fromRoot } from "../scripts/repo";
 import { describeIntent, loadTasks, unmetIntent } from "../evals/tasks";

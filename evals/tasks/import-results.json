@@ -1,0 +1,12 @@
+{
+  "id": "import-results",
+  "group": "conventions",
+  "prompt": "Build a card titled \"Import contacts\" that shows the result of the last import: 48 contacts were imported and 3 rows were skipped, 2 because the email was missing and 1 because the email was invalid. Below the result, add a \"Download skipped rows\" button and a primary \"Import another file\" button. Export it as ImportResults.",
+  "target": "src/pages/ImportResults.tsx",
+  "intent": [
+    { "element": "Card", "count": 1, "rule": "card/one-topic" },
+    { "element": "Heading", "props": { "level": 2 }, "count": 1, "rule": "heading/card-starts-h2" },
+    { "element": "Alert", "count": 1, "rule": "alert/one-per-event" },
+    { "element": "Button", "props": { "variant": "primary" }, "count": 1, "rule": "button/one-primary" }
+  ]
+}

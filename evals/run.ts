@@ -1,121 +1,83 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { relative } from "node:path";
-import { fromRoot, root } from "../scripts/repo";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { fromRoot } from "../scripts/repo";
 import {
   agentCommandLine,
-  agentPrompt,
-  createWorkspace,
+  inPool,
   parseAgentOptions,
-  runAgent,
-  scoreWorkspace,
-  type Variant,
+  parseVariant,
+  positiveInteger,
+  runTask,
+  type RunResult,
 } from "./agent";
-import { describeIntent, loadTasks, type Task } from "./tasks";
-
-interface TaskScore {
-  passed: boolean;
-  problems: number;
-  intentMet: number;
-  intentTotal: number;
-}
-
-interface Baseline {
-  date: string;
-  models: string[];
-  tasks: Record<string, TaskScore>;
-}
+import { comparedToBaseline, readBaseline, saveBaseline, taskRates } from "./baseline";
+import { loadTasks } from "./tasks";
 
 const RESULTS_DIR = fromRoot("evals/results");
-const BASELINE_FILE = fromRoot("evals/baseline.json");
-const USAGE = "Usage: pnpm evals [--no-harness] [--save-baseline] [--model <id>] [task-id...]";
+const USAGE =
+  "Usage: pnpm evals [--variant <none|docs|docs-cli|docs-cli-agents|full>] [--no-harness] [--runs <n>] [--concurrency <n>] [--save-baseline] [--model <id>] [task-id...]";
 
-const { model, positional: requested, flags } = parseAgentOptions(process.argv.slice(2));
-const variant: Variant = flags.includes("--no-harness") ? "no-harness" : "harness";
-const saveBaseline = flags.includes("--save-baseline");
+const { model, values, positional: requested, flags } = parseAgentOptions(process.argv.slice(2));
+const variant = flags.includes("--no-harness") ? "none" : parseVariant(values.variant ?? "full");
+const runs = positiveInteger(values.runs, 1, "runs");
+const concurrency = positiveInteger(values.concurrency, 4, "concurrency");
+const saveAsBaseline = flags.includes("--save-baseline");
 const tasks = loadTasks().filter((task) => requested.length === 0 || requested.includes(task.id));
 
 if (tasks.length === 0) {
   console.error(`No matching eval tasks. ${USAGE}`);
   process.exit(2);
 }
-if (saveBaseline && variant !== "harness") {
-  console.error("The team baseline records the harness. Run --save-baseline without --no-harness.");
+if (saveAsBaseline && variant !== "full") {
+  console.error("The team baseline records the full harness. Run --save-baseline with --variant full.");
   process.exit(2);
 }
 
-const baseline: Baseline | undefined =
-  variant === "harness" && existsSync(BASELINE_FILE) ? JSON.parse(readFileSync(BASELINE_FILE, "utf8")) : undefined;
+const baseline = variant === "full" ? readBaseline() : undefined;
 
-function compared(task: Task, score: TaskScore): string {
-  const before = baseline?.tasks[task.id];
-  if (!before) return "";
-  if (before.passed && !score.passed) return "  REGRESSED (baseline: pass)";
-  if (!before.passed && score.passed) return "  improved (baseline: fail)";
-  return "";
-}
-
-async function runTask(task: Task) {
-  const workspace = createWorkspace(variant);
-  const run = await runAgent(workspace, agentPrompt(task), model);
-  const result = await scoreWorkspace(workspace, task, `${variant}-${task.id}`);
-  rmSync(workspace, { recursive: true, force: true });
-
-  const score: TaskScore = {
-    passed:
-      run.exitCode === 0 && result.targetExists && result.violations.length === 0 && result.unmetIntent.length === 0,
-    problems: result.violations.length,
-    intentMet: task.intent.length - result.unmetIntent.length,
-    intentTotal: task.intent.length,
-  };
+function report(result: RunResult): RunResult {
   console.log(
-    `${score.passed ? "pass" : "FAIL"}  ${task.id}  (${score.problems} problems, intent ${score.intentMet}/${score.intentTotal}, ${run.turns ?? "?"} turns, ${run.seconds}s)${compared(task, score)}`,
+    `${result.passed ? "pass" : "FAIL"}  ${result.task} #${result.run}  (${result.problems} problems, intent ${result.intentMet}/${result.intentTotal}, ${result.turns ?? "?"} turns, ${result.seconds}s, $${result.costUsd?.toFixed(2) ?? "?"})`,
   );
-  return {
-    task: task.id,
-    ...score,
-    agentExitCode: run.exitCode,
-    targetWritten: result.targetExists,
-    turns: run.turns,
-    seconds: run.seconds,
-    models: run.models,
-    unmetIntent: result.unmetIntent.map(describeIntent),
-    violations: result.violations.map((violation) => ({
-      rule: violation.rule,
-      file: relative(root, violation.file),
-      line: violation.line,
-      message: violation.message,
-    })),
-  };
+  return result;
 }
 
-console.log(`Running ${tasks.length} task(s) in the ${variant} setup with: ${agentCommandLine(model)}`);
-if (variant === "harness" && !baseline) console.log("No team baseline yet. Record one with --save-baseline.");
-const results = await Promise.all(tasks.map(runTask));
+console.log(`Running ${tasks.length} task(s) x ${runs} run(s) in the ${variant} setup with: ${agentCommandLine(model)}`);
+if (variant === "full" && !baseline) console.log("No team baseline yet. Record one with --save-baseline.");
+const jobs = tasks.flatMap((task) => Array.from({ length: runs }, (_, index) => async () => report(await runTask(task, variant, model, index + 1))));
+const results = await inPool(jobs, concurrency);
+
+const rates = taskRates(results);
+console.log("");
+for (const [task, rate] of Object.entries(rates)) {
+  console.log(`${task}: ${rate.passed} of ${rate.runs} passed${comparedToBaseline(baseline, task, rate)}`);
+}
+
 const passedCount = results.filter((result) => result.passed).length;
 const date = new Date().toISOString().slice(0, 10);
 const models = [...new Set(results.flatMap((result) => result.models))];
-const fileName = `${[date, variant, model ?? ""].filter(Boolean).join("-")}.json`;
-const report = {
+const runName = [date, variant, model ?? ""].filter(Boolean).join("-");
+let runNumber = 1;
+while (existsSync(`${RESULTS_DIR}/${runName}-run${runNumber}.json`)) runNumber++;
+const fileName = `${runName}-run${runNumber}.json`;
+const output = {
   generatedBy: "evals/run.ts",
   date,
   variant,
+  runs,
   agent: agentCommandLine(model),
   models,
   passed: passedCount,
   total: results.length,
+  tasks: rates,
   results,
 };
 
 mkdirSync(RESULTS_DIR, { recursive: true });
-writeFileSync(`${RESULTS_DIR}/${fileName}`, `${JSON.stringify(report, null, 2)}\n`);
-console.log(`\n${passedCount}/${results.length} tasks passed ds check and intent. Wrote evals/results/${fileName}.`);
+writeFileSync(`${RESULTS_DIR}/${fileName}`, `${JSON.stringify(output, null, 2)}\n`);
+console.log(`\n${passedCount} of ${results.length} runs passed ds check and intent. Wrote evals/results/${fileName}.`);
 
-if (saveBaseline) {
-  const scores = Object.fromEntries(
-    results.map(({ task, passed, problems, intentMet, intentTotal }) => [task, { passed, problems, intentMet, intentTotal }]),
-  );
-  const next: Baseline = { date, models, tasks: { ...baseline?.tasks, ...scores } };
-  writeFileSync(BASELINE_FILE, `${JSON.stringify(next, null, 2)}\n`);
+if (saveAsBaseline) {
+  saveBaseline(baseline, results, date);
   console.log("Wrote evals/baseline.json.");
 }
 process.exit(passedCount === results.length ? 0 : 1);

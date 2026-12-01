@@ -1,38 +1,48 @@
 {
-  "date": "2026-11-23",
+  "date": "2026-12-01",
   "models": [
     "claude-haiku-5-5"
   ],
   "tasks": {
     "account-page": {
-      "passed": true,
-      "problems": 0,
-      "intentMet": 4,
-      "intentTotal": 4
+      "passed": 5,
+      "runs": 5,
+      "passRate": 1
     },
     "empty-state": {
-      "passed": true,
-      "problems": 0,
-      "intentMet": 4,
-      "intentTotal": 4
+      "passed": 5,
+      "runs": 5,
+      "passRate": 1
     },
     "login-form": {
-      "passed": true,
-      "problems": 0,
-      "intentMet": 5,
-      "intentTotal": 5
+      "passed": 5,
+      "runs": 5,
+      "passRate": 1
     },
     "settings-card": {
-      "passed": true,
-      "problems": 0,
-      "intentMet": 4,
-      "intentTotal": 4
+      "passed": 5,
+      "runs": 5,
+      "passRate": 1
     },
     "signup-form": {
-      "passed": true,
-      "problems": 0,
-      "intentMet": 4,
-      "intentTotal": 4
+      "passed": 5,
+      "runs": 5,
+      "passRate": 1
+    },
+    "import-results": {
+      "passed": 1,
+      "runs": 5,
+      "passRate": 0.2
+    },
+    "integrations": {
+      "passed": 5,
+      "runs": 5,
+      "passRate": 1
+    },
+    "workspace-settings": {
+      "passed": 5,
+      "runs": 5,
+      "passRate": 1
     }
   }
 }

@@ -14,6 +14,7 @@ export interface Task {
   id: string;
   prompt: string;
   target: string;
+  group?: string;
   intent: IntentCheck[];
 }
 
@@ -22,6 +23,7 @@ type PropValue = string | number | true | "expression";
 interface JsxElement {
   name: string;
   props: Map<string, PropValue>;
+  line: string;
 }
 
 const TASKS_DIR = fromRoot("evals/tasks");
@@ -51,7 +53,8 @@ function jsxElements(source: string): JsxElement[] {
       for (const attribute of node.attributes.properties) {
         if (ts.isJsxAttribute(attribute)) props.set(attribute.name.getText(file), propValue(attribute.initializer));
       }
-      elements.push({ name: node.tagName.getText(file), props });
+      const line = source.split("\n")[file.getLineAndCharacterOfPosition(node.getStart(file)).line].trim();
+      elements.push({ name: node.tagName.getText(file), props, line });
     }
     ts.forEachChild(node, visit);
   };
@@ -73,6 +76,28 @@ export function unmetIntent(source: string, checks: IntentCheck[]): IntentCheck[
     const found = elements.filter((element) => matches(element, check)).length;
     return check.count === undefined ? found === 0 : found !== check.count;
   });
+}
+
+export function intentSnippet(source: string, check: IntentCheck): string {
+  const named = jsxElements(source).filter((element) => element.name === check.element);
+  const matching = named.filter((element) => matches(element, check));
+  const tooMany = check.count !== undefined && matching.length > check.count;
+  const example = tooMany ? matching.at(-1) : named.find((element) => !matches(element, check));
+  return example?.line ?? `${matching.length} matching <${check.element}> in the file`;
+}
+
+export function intentResult(source: string | null, task: Task) {
+  const unmet = source === null ? task.intent : unmetIntent(source, task.intent);
+  return {
+    intentPassed: source !== null && unmet.length === 0,
+    intentMet: task.intent.length - unmet.length,
+    intentTotal: task.intent.length,
+    unmetIntent: unmet.map((check) => ({
+      check: describeIntent(check),
+      rule: check.rule ?? null,
+      snippet: source === null ? "" : intentSnippet(source, check),
+    })),
+  };
 }
 
 export function describeIntent(check: IntentCheck): string {

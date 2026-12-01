@@ -17,7 +17,8 @@
     "lint": "pnpm build:ds && ds check && pnpm -C playground ds check",
     "test": "pnpm build:ds && tsx --test tests/*.test.ts",
     "evals": "tsx evals/run.ts",
-    "evals:compare": "tsx evals/compare.ts"
+    "evals:compare": "tsx evals/compare.ts",
+    "evals:matrix": "tsx evals/matrix.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import system from "../packages/ds/harness.config";
+import system from "../packages/ds/system";
 import { exportNames } from "../packages/ds-cli/cli/lib/exports";
 import { DESIGN_SYSTEM } from "../packages/ds-cli/cli/lib/paths";
 import { fromRoot, PLAYGROUND_DIR } from "../scripts/repo";

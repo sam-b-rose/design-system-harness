@@ -1,5 +1,4 @@
 export default {
-  layoutComponent: "Stack",
   knownHallucinations: {
     Box: "Stack",
     Container: "Stack",
