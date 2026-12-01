@@ -142,7 +142,7 @@ Results go to `evals/results/`, one file per run, numbered so repeat runs on the
 
 `--runs <n>` runs each task n times, each in a fresh workspace, and `--concurrency <n>` (default 4) limits how many agents run at once. With several runs, the baseline stores each task's pass rate, and a task is reported as `REGRESSED` when its pass rate drops by more than one run out of n.
 
-`pnpm evals:matrix --models <id,...> --variants <name,...> --runs <n>` runs every combination and writes every run, the harness commit and the `claude` version to `evals/results/<date>-matrix.json`, with summary tables in `<date>-matrix.md`. `--include <file>` adds the runs from an earlier matrix of the same commit, and `--baseline-model <id>` saves that model's `full` runs as the baseline.
+`pnpm evals:matrix --models <id,...> --variants <name,...> --runs <n>` runs every combination and writes every run, the harness commit and the `claude` version to `evals/results/<date>-matrix.json`, with summary tables in `<date>-matrix.md`. `--include <file>` adds the runs from an earlier matrix of the same commit, and `--baseline-model <id>` saves that model's `full` runs as the baseline. If the agent exits with an error before running, for example at a usage limit, the matrix stops without recording that run, and `--resume <file>` continues it.
 
 `pnpm evals:compare [task]` runs one task with `none` and `full` and writes a side-by-side report with the code the agent wrote to a new folder in [evals/compare/](evals/compare/).
 

@@ -59,6 +59,7 @@ export interface RunResult {
   unmetIntent: { check: string; rule: string | null; snippet: string }[];
   violations: { rule: string; file: string; line: number; message: string; snippet: string }[];
   source: string | null;
+  error: string | null;
 }
 
 export interface AgentOptions {
@@ -76,7 +77,7 @@ export interface Score {
 }
 
 const DESIGN_SYSTEM = "@acme/ds";
-const VALUE_OPTIONS = ["--model", "--models", "--variant", "--variants", "--runs", "--concurrency", "--include", "--baseline-model"];
+const VALUE_OPTIONS = ["--model", "--models", "--variant", "--variants", "--runs", "--concurrency", "--include", "--resume", "--baseline-model"];
 const APP_SOURCE = "src";
 const AGENT_TIMEOUT_MS = 10 * 60 * 1000;
 const SCORING_DIR = "evals/.tmp/agent";
@@ -301,6 +302,7 @@ export async function runTask(task: Task, variant: Variant, model: string | unde
       snippet: violation.snippet,
     })),
     source,
+    error: agent.exitCode === 0 ? null : agent.output.slice(0, 500),
   };
 }
 

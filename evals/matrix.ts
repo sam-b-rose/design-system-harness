@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
 import config from "./config";
 import { fromRoot, root } from "../scripts/repo";
 import {
@@ -19,7 +20,7 @@ import { loadTasks, type Task } from "./tasks";
 const RESULTS_DIR = fromRoot("evals/results");
 const DEFAULT_GROUP = "basic";
 const USAGE =
-  "Usage: pnpm evals:matrix --models <id,id> --variants <name,name> [--runs <n>] [--concurrency <n>] [--include <matrix.json,...>] [--baseline-model <id>] [task-id...]";
+  "Usage: pnpm evals:matrix --models <id,id> --variants <name,name> [--runs <n>] [--concurrency <n>] [--include <matrix.json,...>] [--resume <matrix.json>] [--baseline-model <id>] [task-id...]";
 
 const { values, positional: requested } = parseAgentOptions(process.argv.slice(2));
 const list = (value: string | undefined) => (value ?? "").split(",").filter(Boolean);
@@ -39,20 +40,26 @@ const harnessSha = git("rev-parse", "HEAD");
 const harnessDirty = git("status", "--porcelain", "--untracked-files=no", "--", "packages", "playground", "evals/tasks").length > 0;
 const claudeVersion = execFileSync(config.agent.command, ["--version"], { encoding: "utf8" }).trim();
 
-const included: RunResult[] = list(values.include).flatMap((file) => {
+function loadMatrix(file: string): RunResult[] {
   const previous = JSON.parse(readFileSync(fromRoot(file), "utf8"));
   if (previous.harnessSha !== harnessSha || previous.harnessDirty || harnessDirty) {
     console.error(`${file} was run against ${previous.harnessSha}${previous.harnessDirty ? " (dirty)" : ""}, not ${harnessSha}. Rerun it.`);
     process.exit(2);
   }
   return previous.results;
-});
+}
+
+const resumed = values.resume ? loadMatrix(values.resume) : [];
+const included = [...resumed, ...list(values.include).flatMap(loadMatrix)];
+const runKey = (result: { task: string; model: string | null; variant: Variant; run: number }) =>
+  [result.task, result.model, result.variant, result.run].join("|");
+const done = new Set(included.map(runKey));
 
 const date = new Date().toISOString().slice(0, 10);
 let fileNumber = 1;
 const baseName = () => `${date}-matrix${fileNumber === 1 ? "" : `-${fileNumber}`}`;
 while (existsSync(`${RESULTS_DIR}/${baseName()}.json`)) fileNumber++;
-const name = baseName();
+const name = values.resume ? basename(values.resume, ".json") : baseName();
 
 const taskById = new Map(loadTasks().map((task) => [task.id, task]));
 const groupOf = (taskId: string) => taskById.get(taskId)?.group ?? DEFAULT_GROUP;
@@ -199,18 +206,24 @@ function write(results: RunResult[]): void {
   writeFileSync(`${RESULTS_DIR}/${name}.md`, summary(results));
 }
 
-const jobs = Array.from({ length: runs }, (_, index) => index + 1).flatMap((run) =>
-  tasks.flatMap((task: Task) =>
-    models.flatMap((model) => variants.map((variant) => ({ task, model, variant, run }))),
-  ),
-);
+const jobs = Array.from({ length: runs }, (_, index) => index + 1)
+  .flatMap((run) =>
+    tasks.flatMap((task: Task) => models.flatMap((model) => variants.map((variant) => ({ task, model, variant, run })))),
+  )
+  .filter(({ task, model, variant, run }) => !done.has(runKey({ task: task.id, model, variant, run })));
 const results: RunResult[] = [...included];
+let stopped: RunResult | undefined;
 console.log(
-  `Running ${jobs.length} agent runs (${models.length} models x ${variants.length} variants x ${tasks.length} tasks x ${runs} runs), ${concurrency} at a time${included.length ? `, plus ${included.length} included runs` : ""}.`,
+  `Running ${jobs.length} agent runs (${models.length} models x ${variants.length} variants x ${tasks.length} tasks x ${runs} runs), ${concurrency} at a time${included.length ? `, plus ${included.length} earlier runs` : ""}.`,
 );
 await inPool(
   jobs.map(({ task, model, variant, run }) => async () => {
+    if (stopped) return;
     const result = await runTask(task, variant, model, run);
+    if (result.agentExitCode !== 0 && !result.costUsd) {
+      stopped ??= result;
+      return;
+    }
     results.push(result);
     write(results);
     console.log(
@@ -221,6 +234,12 @@ await inPool(
 );
 write(results);
 console.log(`\nWrote evals/results/${name}.json and ${name}.md. Total cost ${dollars(totalCost(results))}.`);
+if (stopped) {
+  console.error(
+    `\nStopped: the agent exited with code ${stopped.agentExitCode} without running (${stopped.error}). Fix that, then rerun with --resume evals/results/${name}.json.`,
+  );
+  process.exit(1);
+}
 
 if (values["baseline-model"]) {
   const full = results.filter((result) => result.variant === "full" && result.model === values["baseline-model"]);
