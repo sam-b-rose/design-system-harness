@@ -128,7 +128,7 @@ Inline `eslint-disable` comments are ignored. The exit code is 0 for no problems
 - **`ds check`:** did the agent follow the rules?
 - **Intent checks:** did it make the right choices? Each task in `evals/tasks/` lists the JSX the result should contain. For example, the account page needs exactly one `<Heading level={1}>` and exactly one primary `Button`, so "Delete account" must not be a second primary action. Most intent checks name the guidance rule they measure.
 
-Results go to `evals/results/`, one file per run, numbered so repeat runs on the same day are kept. `pnpm evals --save-baseline` records the team baseline in `evals/baseline.json`. Later runs report each task that regressed or improved against it, which shows where the system or the harness needs work. The committed baseline is from one `claude-haiku-5-5` run.
+Results go to `evals/results/`, one file per run, numbered so repeat runs on the same day are kept. `pnpm evals --save-baseline` records the team baseline in `evals/baseline.json`. Later runs report each task that regressed or improved against it, which shows where the system or the harness needs work. The committed baseline is the pass rate of five `full` runs of each task on `claude-haiku-5-5`.
 
 `--variant` picks how much of the harness the agent gets. Each layer adds to the one before:
 
@@ -142,7 +142,7 @@ Results go to `evals/results/`, one file per run, numbered so repeat runs on the
 
 `--runs <n>` runs each task n times, each in a fresh workspace, and `--concurrency <n>` (default 4) limits how many agents run at once. With several runs, the baseline stores each task's pass rate, and a task is reported as `REGRESSED` when its pass rate drops by more than one run out of n.
 
-`pnpm evals:matrix --models <id,...> --variants <name,...> --runs <n>` runs every combination and writes every run, the harness commit and the `claude` version to `evals/results/<date>-matrix.json`, with summary tables in `<date>-matrix.md`. `--include <file>` adds the runs from an earlier matrix of the same commit, and `--baseline-model <id>` saves that model's `full` runs as the baseline. If the agent exits with an error before running, for example at a usage limit, the matrix stops without recording that run, and `--resume <file>` continues it.
+`pnpm evals:matrix --models <id,...> --variants <name,...> --runs <n>` runs every combination and writes every run, the harness commit and the `claude` version to `evals/results/<date>-matrix.json`, with summary tables in `<date>-matrix.md`. `--include <file>` adds the runs from an earlier matrix, re-scored with the current intent checks, as long as the harness and the task prompts have not changed since, and `--baseline-model <id>` saves that model's `full` runs as the baseline. If the agent exits with an error before running, for example at a usage limit, the matrix stops without recording that run, and `--resume <file>` continues it.
 
 `pnpm evals:compare [task]` runs one task with `none` and `full` and writes a side-by-side report with the code the agent wrote to a new folder in [evals/compare/](evals/compare/).
 
@@ -150,14 +150,31 @@ Neither command runs in CI, because both need an agent CLI and credentials. `eva
 
 ## Results so far
 
-One run of each combination, from before the edit hook and the intent checks existed, so the agents ran `ds check` only because the instructions told them to:
+From [evals/results/2026-12-01-matrix-2.md](evals/results/2026-12-01-matrix-2.md): five runs of each of the 8 tasks per model and setup, scored by `ds check` and the intent checks. The 3 tasks in the `conventions` group test rules that only the generated docs state.
 
-| Model | With the harness | Without | Rules broken without |
+| Model | Without the harness (`none`) | With it (`full`) | `conventions` tasks, without / with | Cost per run, without / with |
+| --- | --- | --- | --- | --- |
+| `claude-haiku-5-5` | 26 of 40 | 36 of 40 | 6 / 11 of 15 | $0.007 / $0.006 |
+| `claude-sonnet-5-5` | 35 of 40 | 40 of 40 | 12 / 15 of 15 | $0.09 / $0.09 |
+| `claude-opus-5-5` | 32 of 40 | 40 of 40 | 10 / 15 of 15 | $0.18 / $0.16 |
+
+Costs are API-equivalent prices as `claude -p` reports them. With the harness, every model needed fewer turns (median 8, against 9 to 11 without).
+
+The gaps come from three tasks. Without the harness, `empty-state` failed `ds check` on flex `<div>`s and px values, `workspace-settings` nested `Card`s inside a section, and `import-results` showed the result without an `Alert` or titled its card with a level 1 heading. The other five tasks passed 5 of 5 in every setup, so they do not separate the setups.
+
+Adding one layer of the harness at a time on `claude-haiku-5-5`:
+
+| Setup | Passed | Median turns | Cost per run |
 | --- | --- | --- | --- |
-| `claude-fable-5-2` | 5 of 5 | 5 of 5 | none |
-| `claude-haiku-5-5` | 5 of 5 | 3 of 5 | `ds/prefer-stack` once (a flex `div` to center content), `ds/no-raw-values` twice (`maxWidth` of `420px` and `400px`) |
+| `none` | 26 of 40 | 11 | $0.007 |
+| `docs` | 35 of 40 | 10 | $0.007 |
+| `docs-cli` | 34 of 40 | 11 | $0.007 |
+| `docs-cli-agents` | 38 of 40 | 8 | $0.005 |
+| `full` | 36 of 40 | 8 | $0.006 |
 
-Read these as single runs, not rates: agents are not deterministic, and five tasks on six components is a small sample. In the committed comparison on the empty state task, both setups met all four intent checks, and only the run without the harness broke rules.
+The docs account for most of the gain. The CLI changes nothing until `AGENTS.md` and the skills tell the agent to use it, which also cuts the turns. The edit hook changes nothing here, because the agent already passed `ds check` in every run without it.
+
+Read differences of one run out of five as noise. Eight tasks on six components is still a small sample. For the code the agents wrote, see the side-by-side reports in [evals/compare/](evals/compare/).
 
 ## What this example leaves out
 
