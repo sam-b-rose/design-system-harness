@@ -38,7 +38,7 @@ pnpm ds add form login
 pnpm ds check
 ```
 
-Now break it. Change the import in `src/pages/LoginForm.tsx` to `import { Box } from "@acme/ds";` and run `pnpm ds check` again:
+Try breaking it by changing the import in `src/pages/LoginForm.tsx` to `import { Box } from "@acme/ds";` and run `pnpm ds check` again:
 
 ```
 src/pages/LoginForm.tsx:1:10  ds/no-unknown-imports
@@ -54,11 +54,11 @@ src/pages/LoginForm.tsx:1:10  ds/no-unknown-imports
 | `@acme/ds` (`packages/ds/`) | Compiled components and tokens (`dist/`: JavaScript, type declarations and `tokens.css`), plus everything agents read: generated docs, `data/exports.json` and `data/tokens.json`, the skills, the `AGENTS.md` block and the `ds add` templates | Dependency |
 | `@acme/ds-cli` (`packages/ds-cli/`) | The `ds` bin: the CLI, the checks, the edit hook and the MCP server. It reads all of its data from the installed `@acme/ds`, so the docs always match the components the app has | Dev dependency |
 
-`@acme/ds` does not ship its source, and the harness never reads it. `pnpm build:ds` compiles `src/` to `dist/` as plain ES modules that Node can load, so it works with SSR frameworks that leave `node_modules` out of the server bundle. It runs on `pnpm install` and before `dev`, `build`, `typecheck`, `lint` and `test`. The JavaScript does not import CSS: an app imports `@acme/ds/tokens.css` once in its entry file, as `playground/src/main.tsx` does. `TextField` is marked `"use client"` for React Server Components.
+`@acme/ds` does not ship its source, and the harness never reads it. [packages/ds/README.md](packages/ds/README.md) covers how it is built and how an app imports its styles.
 
 `playground/` uses them the way any app would. It depends on both packages, and `pnpm ds init playground` wrote its `AGENTS.md`, `.claude/skills/`, edit hook and `ds.config.ts`. A test fails if those files fall behind what `ds init` writes. Neither package is published yet.
 
-The design system's examples are checked the same way. `docs:build` copies each component's `examples/` into its docs, so agents imitate them, and they import from `@acme/ds` like app code. At the root, `ds.config.ts` includes every `examples/` folder, and the root edit hook runs `ds check` when one changes. Component source is not checked with the consumer rules: components import each other by relative path and `Stack` is built from a `div`. Type-checking, `docs:check` and the guidance tests cover the source, and internal rules would belong in this repo's tooling, not in `@acme/ds-cli`.
+The design system's own examples are checked with the same consumer rules, because agents imitate them. [packages/ds/README.md](packages/ds/README.md) explains how.
 
 `scripts/`, `tests/` and `evals/` are tooling for the design system team and are never published.
 
@@ -123,12 +123,12 @@ Inline `eslint-disable` comments are ignored. The exit code is 0 for no problems
 
 ### Verification, tier 2: evals (`evals/`)
 
-`pnpm evals` gives a real agent each task prompt in a temporary copy of the playground, set up as `ds init` leaves it, with `@acme/ds` and the `ds` CLI installed. It scores the result two ways:
+`pnpm evals` gives a real agent each task prompt in a temporary copy of the playground, by default set up as `ds init` leaves it, with `@acme/ds` and the `ds` CLI installed. It scores the result two ways:
 
 - **`ds check`:** did the agent follow the rules?
 - **Intent checks:** did it make the right choices? Each task in `evals/tasks/` lists the JSX the result should contain. For example, the account page needs exactly one `<Heading level={1}>` and exactly one primary `Button`, so "Delete account" must not be a second primary action. Most intent checks name the guidance rule they measure.
 
-Results go to `evals/results/`, one file per run, numbered so repeat runs on the same day are kept. `pnpm evals --save-baseline` records the team baseline in `evals/baseline.json`. Later runs report each task that regressed or improved against it, which shows where the system or the harness needs work. The committed baseline is the pass rate of five `full` runs of each task on `claude-haiku-5-5`.
+Results go to `evals/results/`. `--runs <n>` runs each task n times, each in a fresh workspace. `pnpm evals --save-baseline` records each task's pass rate in `evals/baseline.json`, and later runs mark a task `REGRESSED` when its pass rate drops by more than one run out of n, which shows where the system or the harness needs work. The committed baseline is five `full` runs of each task on `claude-haiku-5-5`.
 
 `--variant` picks how much of the harness the agent gets. Each layer adds to the one before:
 
@@ -140,13 +140,11 @@ Results go to `evals/results/`, one file per run, numbered so repeat runs on the
 | `docs-cli-agents` | Plus `AGENTS.md` and the skills, with no edit hook |
 | `full` (the default) | Plus the edit hook |
 
-`--runs <n>` runs each task n times, each in a fresh workspace, and `--concurrency <n>` (default 4) limits how many agents run at once. With several runs, the baseline stores each task's pass rate, and a task is reported as `REGRESSED` when its pass rate drops by more than one run out of n.
-
-`pnpm evals:matrix --models <id,...> --variants <name,...> --runs <n>` runs every combination and writes every run, the harness commit and the `claude` version to `evals/results/<date>-matrix.json`, with summary tables in `<date>-matrix.md`. `--include <file>` adds the runs from an earlier matrix, re-scored with the current intent checks, as long as the harness and the task prompts have not changed since, and `--baseline-model <id>` saves that model's `full` runs as the baseline. If the agent exits with an error before running, for example at a usage limit, the matrix stops without recording that run, and `--resume <file>` continues it.
+`pnpm evals:matrix` runs every model and setup you list and writes every run to a JSON file in `evals/results/`, with summary tables in a Markdown file next to it.
 
 `pnpm evals:compare [task]` runs one task with `none` and `full` and writes a side-by-side report with the code the agent wrote to a new folder in [evals/compare/](evals/compare/).
 
-Neither command runs in CI, because both need an agent CLI and credentials. `evals/config.ts` sets the agent command, which defaults to the `claude` CLI. `--model <id>` picks the model.
+None of these commands runs in CI, because they need an agent CLI and credentials. `evals/config.ts` sets the agent command, which defaults to the `claude` CLI. `--model <id>` picks the model.
 
 ## Results so far
 
@@ -198,8 +196,8 @@ Read differences of one run out of five as noise. Eight tasks on six components 
 | `pnpm docs:build` / `pnpm docs:check` | Compiles the generated docs / fails if they are out of date |
 | `pnpm test` | Tests the checks, the guardrail fixtures, rule IDs, the CLI, the MCP server, the hook and the agent-facing files |
 | `pnpm typecheck` / `pnpm lint` | `tsc --noEmit` over the repo and the playground / `ds check` on the component examples and the playground |
-| `pnpm evals [--variant <name>] [--runs <n>] [--concurrency <n>] [--save-baseline] [--model <id>] [task...]` | Runs the tier 2 evals with a real agent |
-| `pnpm evals:matrix --models <id,...> --variants <name,...> [--runs <n>] [task...]` | Runs the evals for every model and variant and writes summary tables |
+| `pnpm evals [--variant <name>] [--runs <n>] [task...]` | Runs the tier 2 evals with a real agent |
+| `pnpm evals:matrix --models <id,...> --variants <name,...>` | Runs the evals for every model and variant and writes summary tables |
 | `pnpm evals:compare [--model <id>] [task]` | Runs one task with and without the harness |
 | `pnpm build:ds` | Compiles `@acme/ds` to `packages/ds/dist/` |
 | `pnpm dev` / `pnpm build` | Runs / builds the playground with Vite |
