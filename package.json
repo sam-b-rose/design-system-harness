@@ -10,6 +10,7 @@
   "scripts": {
     "build:ds": "pnpm -C packages/ds build",
     "dev": "pnpm build:ds && pnpm -C playground dev",
+    "gallery": "pnpm build:ds && vite packages/ds/gallery",
     "build": "pnpm build:ds && pnpm -C playground build",
     "docs:build": "tsx scripts/build-docs.ts",
     "docs:check": "tsx scripts/build-docs.ts --check",

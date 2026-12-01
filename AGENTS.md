@@ -35,6 +35,7 @@ its `AGENTS.md`.
 | `pnpm ds check [path]` | Checks the component examples (see `ds.config.ts`), or a path |
 | `pnpm ds tokens list` | Lists design tokens |
 | `pnpm build:ds` | Compiles `packages/ds/src/` to `dist/` for the playground |
+| `pnpm gallery` | Renders every component example in the browser |
 | `pnpm docs:build` | Regenerates the docs and data in `packages/ds/` |
 | `pnpm docs:check` | Fails if a generated file is out of date |
 | `pnpm ds init <dir>` | Sets up an app's `AGENTS.md`, skills and edit hook |

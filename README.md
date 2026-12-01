@@ -201,6 +201,7 @@ Read differences of one run out of five as noise. Eight tasks on six components 
 | `pnpm evals:compare [--model <id>] [task]` | Runs one task with and without the harness |
 | `pnpm build:ds` | Compiles `@acme/ds` to `packages/ds/dist/` |
 | `pnpm dev` / `pnpm build` | Runs / builds the playground with Vite |
+| `pnpm gallery` | Renders every component example in the browser, from where it lives in `packages/ds/src/` |
 
 The `ds` commands check and scaffold the current directory. Run them in `playground/` to use them as an app would, or at the root to check the component examples.
 
