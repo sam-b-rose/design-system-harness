@@ -148,7 +148,7 @@ None of these commands runs in CI, because they need an agent CLI and credential
 
 ## Results so far
 
-From [evals/results/2026-12-01-matrix-2.md](evals/results/2026-12-01-matrix-2.md): five runs of each of the 8 tasks per model and setup, scored by `ds check` and the intent checks. The 3 tasks in the `conventions` group test rules that only the generated docs state.
+From [evals/results/2026-12-01-matrix.md](evals/results/2026-12-01-matrix.md): five runs of each of the 8 tasks per model and setup, scored by `ds check` and the intent checks. The 3 tasks in the `conventions` group test rules that only the generated docs state.
 
 | Model | Without the harness (`none`) | With it (`full`) | `conventions` tasks, without / with | Cost per run, without / with |
 | --- | --- | --- | --- | --- |
