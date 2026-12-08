@@ -6,7 +6,7 @@ Matt Pocock puts the problem well in his guide to AGENTS.md:
 
 "Every token in your AGENTS.md file gets loaded on every single request, regardless of whether it's relevant."
 
-His fix is progressive disclosure: "give the agent only what it needs right now, and point it to other resources when needed."
+The fix is progressive disclosure: "give the agent only what it needs right now, and point it to other resources when needed."
 
 I wanted to know what that's worth for a design system. I gave an agent the same UI tasks and docs two ways: every component doc pasted into AGENTS.md, or a short AGENTS.md that says where to look.
 
@@ -24,7 +24,7 @@ So I built a context map: a bundle analyzer for your agent's context. It shows w
 
 pnpm context-map path/to/your/project
 
-He also warns that a bloated file can confuse an agent. I couldn't show that. Pass rates showed no difference I could separate from chance, even after adding 36 look-alike components. In my tests this was about context and cost.
+The guide also warns that a bloated file can confuse an agent. I couldn't show that. Pass rates showed no difference I could separate from chance, even after adding 36 look-alike components. In my tests this was about context and cost.
 
 Fine print: 150 runs on Claude Haiku 5.5 across 3 tasks. Only 6 of the 100 components are real. The context map reads files without running anything, so its token counts are estimates.
 
