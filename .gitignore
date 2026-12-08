@@ -2,3 +2,4 @@ node_modules
 dist
 evals/.tmp
 tests/.tmp
+.hyperframes

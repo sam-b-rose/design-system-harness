@@ -5,6 +5,7 @@ import config from "./config";
 import { fromRoot, root } from "../scripts/repo";
 import { createWorkspace, agentPrompt, inPool, parseAgentOptions, positiveInteger, scoreWorkspace } from "./agent";
 import { applySetup, MAX_SIZE, SETUPS, type Setup } from "./disclosure-docs";
+import { median, tokensPerChar } from "./disclosure-stats";
 import { loadTasks, type Task } from "./tasks";
 
 interface Load {
@@ -95,7 +96,7 @@ function readStream(stdout: string, workspace: string, components: string[]) {
       for (const part of content) {
         if (part.type !== "tool_use") continue;
         const target = part.input.command ?? part.input.file_path ?? part.input.pattern ?? "";
-        calls.set(part.id, `${part.name} ${String(target).replaceAll(`/private${workspace}/`, "").replaceAll(`${workspace}/`, "")}`.slice(0, 160));
+        calls.set(part.id, `${part.name} ${String(target).replaceAll(`/private${workspace}`, ".").replaceAll(workspace, ".")}`.slice(0, 160));
       }
     }
     if (event.type === "user" && Array.isArray(event.message.content)) {
@@ -172,24 +173,8 @@ async function runOne(task: Task, setup: Setup, size: number, run: number): Prom
   };
 }
 
-const median = (numbers: number[]) => {
-  const sorted = [...numbers].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-};
-
 const table = (header: string[], rows: string[][]) =>
   [header, header.map(() => "---"), ...rows].map((row) => `| ${row.join(" | ")} |`).join("\n");
-
-function tokensPerChar(results: DisclosureRun[]): number {
-  const upfront = results.filter((result) => result.setup === "upfront" && result.contexts.length);
-  const [small, large] = [Math.min, Math.max].map((pick) => pick(...upfront.map((result) => result.size)));
-  if (!upfront.length || small === large) return 0.25;
-  const at = (size: number, value: (result: DisclosureRun) => number) => median(upfront.filter((result) => result.size === size).map(value));
-  return (
-    (at(large, (r) => r.contexts[0]) - at(small, (r) => r.contexts[0])) / (at(large, (r) => r.agentsMdChars) - at(small, (r) => r.agentsMdChars))
-  );
-}
 
 function summarize(results: DisclosureRun[]): string {
   const ratio = tokensPerChar(results);
