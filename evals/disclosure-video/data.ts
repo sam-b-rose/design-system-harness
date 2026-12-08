@@ -44,6 +44,7 @@ function steps(run: DisclosureRun) {
 }
 
 const [upfront, ondemand] = SETUPS.map(typical);
-const data = { task, size, upfront: steps(upfront), ondemand: steps(ondemand) };
+const docs = (run: DisclosureRun) => ({ loaded: run.loadedComponents.length, used: run.usedComponents });
+const data = { task, size, upfront: steps(upfront), ondemand: steps(ondemand), docs: { upfront: docs(upfront), ondemand: docs(ondemand) } };
 writeFileSync(fromRoot("evals/disclosure-video/data.js"), `window.DATA = ${JSON.stringify(data)};\n`);
 console.log(`${task}, ${size} components. upfront run #${upfront.run}: ${peak(upfront)} peak. ondemand run #${ondemand.run}: ${peak(ondemand)} peak.`);
