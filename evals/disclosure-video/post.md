@@ -2,7 +2,7 @@ You measure your bundle size so users don't download bytes they don't need.
 
 Do you measure what your agent loads before it even reads your request?
 
-Matt Pocock puts the problem well in his guide to AGENTS.md:
+Matt Pocock puts the problem well in a guide to AGENTS.md:
 
 "Every token in your AGENTS.md file gets loaded on every single request, regardless of whether it's relevant."
 
