@@ -19,6 +19,7 @@
     "test": "pnpm build:ds && tsx --test tests/*.test.ts",
     "evals": "tsx evals/run.ts",
     "evals:compare": "tsx evals/compare.ts",
+    "evals:disclosure": "tsx evals/disclosure.ts",
     "evals:matrix": "tsx evals/matrix.ts"
   },
   "dependencies": {

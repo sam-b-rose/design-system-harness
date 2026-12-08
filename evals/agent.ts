@@ -77,7 +77,7 @@ export interface Score {
 }
 
 const DESIGN_SYSTEM = "@acme/ds";
-const VALUE_OPTIONS = ["--model", "--models", "--variant", "--variants", "--runs", "--concurrency", "--include", "--resume", "--baseline-model"];
+const VALUE_OPTIONS = ["--model", "--models", "--variant", "--variants", "--runs", "--concurrency", "--include", "--resume", "--baseline-model", "--sizes"];
 const APP_SOURCE = "src";
 const AGENT_TIMEOUT_MS = 10 * 60 * 1000;
 const SCORING_DIR = "evals/.tmp/agent";
