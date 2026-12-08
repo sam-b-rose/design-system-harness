@@ -61,7 +61,7 @@
 - The look-alike docs all pointed back to the real component. A messier library could do worse.
 
 ## 8. Measure yours
-- `pnpm context-map path/to/your/project`
+- `pnpm context-analyzer path/to/your/project`
 - **Visual:** the two reports side by side.
 - At 100 components: ~66,000 tokens at the first turn up front, ~850 on demand.
 - It shows what an agent could load, not what it did. Counts are estimates.

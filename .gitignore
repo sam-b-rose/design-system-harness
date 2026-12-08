@@ -3,4 +3,4 @@ dist
 evals/.tmp
 tests/.tmp
 .hyperframes
-context-map.html
+context-analyzer.html

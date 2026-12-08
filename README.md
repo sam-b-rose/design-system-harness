@@ -202,7 +202,7 @@ Read differences of one run out of five as noise. Eight tasks on six components 
 | `pnpm evals:matrix --models <id,...> --variants <name,...>` | Runs the evals for every model and variant and writes summary tables |
 | `pnpm evals:compare [--model <id>] [task]` | Runs one task with and without the harness |
 | `pnpm evals:disclosure [--sizes <n,...>] [--runs <n>]` | Compares context use with docs loaded up front and on demand ([results](evals/results/2026-12-08-disclosure.md)) |
-| `pnpm context-map [dir] [--out <file>] [--ratio <n>]` | Maps what an agent loads at the first turn and what it can reach on demand, in the terminal and as an HTML report |
+| `pnpm context-analyzer [dir] [--out <file>] [--ratio <n>]` | Shows what an agent loads at the first turn and what it can reach on demand, in the terminal and as an HTML report. Reads Claude Code, Cursor, Copilot, Gemini CLI and `AGENTS.md` files |
 | `pnpm build:ds` | Compiles `@acme/ds` to `packages/ds/dist/` |
 | `pnpm dev` / `pnpm build` | Runs / builds the playground with Vite |
 | `pnpm gallery` | Renders every component example in the browser, from where it lives in `packages/ds/src/` |

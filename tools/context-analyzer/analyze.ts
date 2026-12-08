@@ -11,7 +11,7 @@ export interface Item {
   path: string;
   chars: number;
   bytes: number;
-  how: "auto" | "import" | "rule" | "skill description" | "pointer" | "skill folder" | "path rule" | "inferred";
+  how: "auto" | "import" | "rule" | "skill description" | "rule description" | "pointer" | "skill folder" | "path rule" | "inferred";
   from?: Item;
   sections?: Section[];
 }
@@ -42,8 +42,15 @@ interface Doc {
   text: string;
 }
 
-const ENTRIES = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "AGENTS.md"];
-const DOC = /\.(md|mdx|mdc|txt)$/i;
+const ENTRIES = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "GEMINI.md", ".github/copilot-instructions.md", ".cursorrules"];
+const AGENTS: [pattern: RegExp, agent: string][] = [
+  [/^\.claude\/|^CLAUDE(\.local)?\.md$/, "Claude Code"],
+  [/^\.cursor/, "Cursor"],
+  [/^\.github\//, "Copilot"],
+  [/^GEMINI\.md$/, "Gemini CLI"],
+  [/^AGENTS\.md$/, "AGENTS.md"],
+];
+const DOC = /(\.(md|mdx|mdc|txt)|\.cursorrules)$/i;
 const LINK = /\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|^\s*\[[^\]^]+\]:\s*<?([^\s>]+)/gm;
 const MENTION = /(?<![\w@./~-])(?:~\/|\.{1,2}\/)*[\w.@-]*(?:\/[\w.@-]+)*\.[A-Za-z][A-Za-z0-9]{0,7}(?![\w/-])/g;
 const IMPORT = /(?<=^|\s)@((?:~\/|\.{0,2}\/)?[\w./-]*[\w/-])/gm;
@@ -265,6 +272,24 @@ export function analyze(directory: string): Analysis {
     else load(file, "rule");
   }
 
+  for (const file of walk(join(root, ".github/instructions"), realRoot).filter((path) => path.endsWith(".instructions.md"))) {
+    const applyTo = frontmatter(open(file, "auto-load")?.text ?? "").applyTo?.replace(/["']/g, "");
+    if (applyTo === "**") load(file, "rule");
+    else pathRules.push(file);
+  }
+
+  const listedRules: { file: string; listed: Item }[] = [];
+  for (const file of walk(join(root, ".cursor/rules"), realRoot).filter((path) => path.endsWith(".mdc"))) {
+    const { alwaysApply, globs, description } = frontmatter(open(file, "auto-load")?.text ?? "");
+    if (alwaysApply === "true") load(file, "rule");
+    else if (globs || !description) pathRules.push(file);
+    else {
+      const listed: Item = { path: name(file), chars: description.length, bytes: Buffer.byteLength(description), how: "rule description" };
+      always.push(listed);
+      listedRules.push({ file, listed });
+    }
+  }
+
   const skills: { folder: string; listed?: Item }[] = [];
   const skillsRoot = join(root, ".claude/skills");
   const skillsReal = realpath(skillsRoot);
@@ -286,6 +311,7 @@ export function analyze(directory: string): Analysis {
 
   while (next < queue.length && queue[next].item.how !== "pointer") follow(queue[next++]);
   for (const { folder, listed } of skills) add(demand, join(folder, "SKILL.md"), "pointer", listed);
+  for (const { file, listed } of listedRules) add(demand, file, "pointer", listed);
   for (const file of pathRules) add(demand, file, "path rule");
   drain();
 
@@ -318,6 +344,12 @@ export function analyze(directory: string): Analysis {
     commands: [...commands].map(([command, { forms, sources }]) => ({ command, forms: forms.size, sources: [...sources] })),
     skipped: [...skipped.values()],
   };
+}
+
+export function mixedAgents({ always }: Analysis): string | undefined {
+  const found = new Set(always.flatMap((item) => AGENTS.find(([pattern]) => pattern.test(item.path))?.[1] ?? []));
+  if (found.size < 2) return;
+  return `Files for different agents are here (${[...found].join(", ")}). Not every agent loads all of them, so the total can be more than yours sees.`;
 }
 
 export interface Row {
@@ -369,7 +401,7 @@ export function loadingTree({ demand }: Analysis, group: boolean): Row[] {
 
   for (const [from, items] of children) {
     if (from && demand.includes(from)) continue;
-    const label = !from ? "(project rules)" : from.how === "skill description" ? `skill listing: ${from.path}` : from.path;
+    const label = !from ? "(project rules)" : from.how === "skill description" ? `skill listing: ${from.path}` : from.how === "rule description" ? `rule listing: ${from.path}` : from.path;
     rows.push({ prefix: "", label });
     visit(items, "");
   }

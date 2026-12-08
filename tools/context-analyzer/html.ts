@@ -1,5 +1,5 @@
 import { basename, dirname } from "node:path";
-import { loadingTree, type Analysis, type Item, type Section } from "./analyze";
+import { loadingTree, mixedAgents, type Analysis, type Item, type Section } from "./analyze";
 
 interface Cell {
   label: string;
@@ -80,11 +80,11 @@ export function html(analysis: Analysis, ratio: number): string {
   const headings = (path: string, list: Section[]): Cell[] =>
     list.map((section) => cell(section.name, `${path} > ${section.name}`, section.chars, "always", headings(`${path} > ${section.name}`, section.children)));
 
-  const always = analysis.always.map((item) =>
-    item.how === "skill description"
-      ? cell(`${basename(dirname(item.path))} description`, `${item.path} (name and description)`, item.chars, "always")
-      : cell(item.path, item.path, item.chars, "always", headings(item.path, item.sections ?? [])),
-  );
+  const always = analysis.always.map((item) => {
+    if (item.how === "skill description") return cell(`${basename(dirname(item.path))} description`, `${item.path} (name and description)`, item.chars, "always");
+    if (item.how === "rule description") return cell(`${basename(item.path)} description`, `${item.path} (description)`, item.chars, "always");
+    return cell(item.path, item.path, item.chars, "always", headings(item.path, item.sections ?? []));
+  });
 
   const folders = new Map<string, Item[]>();
   for (const item of analysis.demand) folders.set(dirname(item.path), [...(folders.get(dirname(item.path)) ?? []), item]);
@@ -144,7 +144,7 @@ export function html(analysis: Analysis, ratio: number): string {
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>context map: ${escape(basename(analysis.root))}</title>
+<title>context analyzer: ${escape(basename(analysis.root))}</title>
 <style>
   body { margin: 0 auto; padding: 40px 24px; max-width: ${WIDTH}px; background: #0a0e11; color: #c9d1d9; font: 13px/1.5 Menlo, monospace; }
   h1 { margin: 0; font-size: 28px; font-weight: 400; }
@@ -176,7 +176,7 @@ export function html(analysis: Analysis, ratio: number): string {
 </style>
 </head>
 <body>
-<h1>context map</h1>
+<h1>context analyzer</h1>
 <p>${escape(analysis.root)}</p>
 <div class="totals">
   <div class="red"><strong>${tokens(first)}</strong>tokens always loaded, at the first turn</div>
@@ -184,6 +184,7 @@ export function html(analysis: Analysis, ratio: number): string {
 </div>
 <div class="bar"><div style="width:${share(first)}%"></div><div style="width:${share(later)}%"></div></div>
 <p>Token counts are estimates at ${ratio} tokens per character. The agent's own system prompt, tools and user-level files are not included.</p>
+<p>${escape(mixedAgents(analysis) ?? "")}</p>
 <h2 class="red">always loaded</h2>
 ${map(always, 480)}
 <table class="sized">${alwaysRows}</table>

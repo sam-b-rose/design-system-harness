@@ -1,7 +1,7 @@
 import { statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { analyze, loadingTree, type Analysis, type Item, type Section } from "./analyze";
+import { analyze, loadingTree, mixedAgents, type Analysis, type Item, type Section } from "./analyze";
 import { html } from "./html";
 
 const LARGE_FILE_TOKENS = 2000;
@@ -33,7 +33,7 @@ function summary(analysis: Analysis, ratio: number): string {
     `${name}  ${count(total(items, "chars"))} tokens, ${size(total(items, "bytes"))}${note}\n`;
 
   const out = [
-    `context map: ${printable(analysis.root)}`,
+    `context analyzer: ${printable(analysis.root)}`,
     `Token counts are estimates at ${ratio} tokens per character (--ratio to change).`,
     "",
     title("ALWAYS LOADED, at the first turn:", analysis.always, ""),
@@ -43,7 +43,9 @@ function summary(analysis: Analysis, ratio: number): string {
     out.push(line(item.chars, item.bytes, printable(how ? `${item.path}  (${how})` : item.path)));
     if (tokens(item.chars) >= LARGE_FILE_TOKENS) out.push(...headingLines(item.sections ?? [], count));
   }
-  if (analysis.always.length === 0) out.push("  Nothing: no AGENTS.md, CLAUDE.md, rules or skills here.");
+  if (analysis.always.length === 0) out.push("  Nothing: no instruction files, rules or skills that this tool knows about.");
+  const mixed = mixedAgents(analysis);
+  if (mixed) out.push("", `  ${mixed}`);
 
   out.push("", title("ON DEMAND, only if the agent follows a pointer:", analysis.demand, ` in ${analysis.demand.length} files, if it read them all`));
   for (const { prefix, label, item, chars, bytes } of loadingTree(analysis, true)) {
@@ -65,13 +67,13 @@ function summary(analysis: Analysis, ratio: number): string {
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { out: { type: "string", default: "context-map.html" }, ratio: { type: "string", default: "0.404" } },
+  options: { out: { type: "string", default: "context-analyzer.html" }, ratio: { type: "string", default: "0.404" } },
 });
 const directory = resolve(positionals[0] ?? ".");
 const ratio = Number(values.ratio);
 
 if (!(ratio > 0) || positionals.length > 1 || !statSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error("Usage: context-map [project directory] [--out <file.html>] [--ratio <tokens per character>]");
+  console.error("Usage: context-analyzer [project directory] [--out <file.html>] [--ratio <tokens per character>]");
   process.exit(2);
 }
 

@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "context-map": "tsx tools/context-map/context-map.ts",
+    "context-analyzer": "tsx tools/context-analyzer/context-analyzer.ts",
     "build:ds": "pnpm -C packages/ds build",
     "dev": "pnpm build:ds && pnpm -C playground dev",
     "gallery": "pnpm build:ds && vite packages/ds/gallery",

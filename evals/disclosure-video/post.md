@@ -18,15 +18,15 @@ In an earlier test of my whole harness (docs, CLI, skills and checks), the small
 
 One task asked for a line of muted helper text. In 20 of 25 on-demand runs, the agent went searching my docs for it. I have no text component. That's a roadmap item nobody filed.
 
-To measure the first one, I built a context map: a bundle analyzer for agent context. It shows what loads on the first turn and what the agent only reaches if it needs it.
+To measure the first one, I built a context analyzer, like a bundle analyzer for your agent's context. It shows what loads on the first turn and what the agent only reaches if it needs it.
 
-pnpm context-map path/to/your/project
+pnpm context-analyzer path/to/your/project
 
 At 100 components, my files cost ~66,000 tokens up front and ~850 with progressive disclosure, before any work.
 
 What progressive disclosure didn't do in my tests: produce better UI. Pass rates showed no difference I could separate from chance.
 
-Fine print: the disclosure test was 150 runs on Haiku across 3 tasks, with only 6 of the 100 components real. The model comparison was a separate test: 8 tasks, 5 runs each, 6 components. Context map token counts are estimates.
+Fine print: the disclosure test was 150 runs on Haiku across 3 tasks, with only 6 of the 100 components real. The model comparison was a separate test: 8 tasks, 5 runs each, 6 components. The analyzer's token counts are estimates.
 
 Matt's guide: https://www.aihero.dev/a-complete-guide-to-agents-md#use-progressive-disclosure
 Code and results: https://github.com/sam-b-rose/design-system-harness
