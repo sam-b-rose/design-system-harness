@@ -17,6 +17,7 @@
 - Matt Pocock's guide: "Every token in your AGENTS.md file gets loaded on every single request, regardless of whether it's relevant."
 - Progressive disclosure: "give the agent only what it needs right now, and point it to other resources when needed."
 - Show the change to AGENTS.md, from on demand to up front at 100 components: 9 lines removed, 5,276 added.
+- **Visual:** `assets/agents-md-diff.png`
 
 ## 3. How I measured it
 - Same tasks and docs, two deliveries: up front, or on demand.
@@ -27,7 +28,7 @@
 - Recorded context on every turn and every file the agent opened.
 
 ## 4. Why care: every consumer pays for your tokens
-- **Visual:** the video. It shows one typical run (89k vs 26k); the table is across runs.
+- **Visual:** `disclosure.mp4`. It shows one typical run (89k vs 26k); the table is across runs.
 
 | Components | Peak context, up front / on demand | Cost per run |
 | --- | --- | --- |
@@ -66,7 +67,7 @@
 ## 8. Measure yours
 - From a clone of the repo: `pnpm context-analyzer path/to/your/project`
 - Reads Claude Code, Cursor, Copilot, Gemini CLI and AGENTS.md files.
-- **Visual:** the two reports side by side.
+- **Visual:** `assets/reports-side-by-side.png`, or `assets/report-up-front.png` and `assets/report-on-demand.png`.
 - At 100 components: ~66,000 tokens at the first turn up front, ~850 on demand.
 - Try both: `pnpm context-analyzer playground`, then again after `git switch demo/up-front`.
 - In Claude Code, check with `/context`: playground/AGENTS.md is 697 tokens on demand, 66.1k up front.
@@ -90,4 +91,4 @@ Suggestions, not tested.
 ## Before publishing (not part of the post)
 - Push and merge the experiment branch, so the repo link shows the results and the analyzer.
 - Push demo/up-front, or drop the "try both" step.
-- Take the report and `/context` screenshots. Crop personal paths.
+- Take the `/context` screenshots. Crop personal paths.
