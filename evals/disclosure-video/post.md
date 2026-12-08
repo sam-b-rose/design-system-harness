@@ -1,32 +1,32 @@
-You measure your bundle size so users don't download bytes they don't need.
+Design system maintainers: your docs now have a second reader, your consumers' coding agents.
 
-Do you measure what your agent loads before it even reads your request?
+You measure bundle size so users don't download bytes they don't need. Do you measure what your system loads into an agent's context?
 
-Matt Pocock puts the problem well in a guide to AGENTS.md:
+As Matt Pocock's guide to AGENTS.md puts it: "Every token in your AGENTS.md file gets loaded on every single request, regardless of whether it's relevant."
 
-"Every token in your AGENTS.md file gets loaded on every single request, regardless of whether it's relevant."
+Why a design system team should care:
 
-The fix is progressive disclosure: "give the agent only what it needs right now, and point it to other resources when needed."
+1. Every consumer pays for your tokens
 
-I wanted to know what that's worth for a design system. I gave an agent the same UI tasks and docs two ways: every component doc pasted into AGENTS.md, or a short AGENTS.md that says where to look.
+I gave an agent the same tasks and docs two ways: everything pasted into AGENTS.md, or a short file that says where to look. At 100 components, peak context was 88k vs 26k tokens, at about 3x the cost. At 6 components, peak context was the same. It matters as you grow.
 
-At 100 components:
-• Peak context: 88k vs 26k tokens
-• Input tokens per task: 597k vs 165k, because the docs ride along on every turn
-• Cost: about 3x
+2. Cheaper models become an option
 
-At 6 components, peak context was the same. This starts to matter as your library grows.
+In an earlier test of my whole harness (docs, CLI, skills and checks), the small model, Claude Haiku, passed 36 of 40 runs with it. Claude Opus without it passed 32, at about 30x the cost. Opus with it still did best, passing all 40.
 
-So I built a context map: a bundle analyzer for your agent's context. It shows what loads on the first turn and what the agent only reaches if it needs it. For those two setups:
+3. You see your system the way an agent does
 
-• Everything up front: ~66,000 tokens from your files before any work
-• Progressive: ~850
+One task asked for a line of muted helper text. In 20 of 25 on-demand runs, the agent went searching my docs for it. I have no text component. That's a roadmap item nobody filed.
+
+To measure the first one, I built a context map: a bundle analyzer for agent context. It shows what loads on the first turn and what the agent only reaches if it needs it.
 
 pnpm context-map path/to/your/project
 
-The guide also warns that a bloated file can confuse an agent. I couldn't show that. Pass rates showed no difference I could separate from chance, even after adding 36 look-alike components. In my tests this was about context and cost.
+At 100 components, my files cost ~66,000 tokens up front and ~850 with progressive disclosure, before any work.
 
-Fine print: 150 runs on Claude Haiku 5.5 across 3 tasks. Only 6 of the 100 components are real. The context map reads files without running anything, so its token counts are estimates.
+What progressive disclosure didn't do in my tests: produce better UI. Pass rates showed no difference I could separate from chance.
+
+Fine print: the disclosure test was 150 runs on Haiku across 3 tasks, with only 6 of the 100 components real. The model comparison was a separate test: 8 tasks, 5 runs each, 6 components. Context map token counts are estimates.
 
 Matt's guide: https://www.aihero.dev/a-complete-guide-to-agents-md#use-progressive-disclosure
 Code and results: https://github.com/sam-b-rose/design-system-harness
