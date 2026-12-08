@@ -4,7 +4,7 @@ import { join } from "node:path";
 import config from "./config";
 import { fromRoot, root } from "../scripts/repo";
 import { createWorkspace, agentPrompt, inPool, parseAgentOptions, positiveInteger, scoreWorkspace } from "./agent";
-import { applySetup, MAX_SIZE, SETUPS, type Setup } from "./disclosure-docs";
+import { applySetup, DISTRACTORS, LOOKALIKE_NAMES, MAX_SIZE, SETUPS, type Distractors, type Setup } from "./disclosure-docs";
 import { median, tokensPerChar } from "./disclosure-stats";
 import { loadTasks, type Task } from "./tasks";
 
@@ -17,6 +17,7 @@ interface Load {
 
 export interface DisclosureRun {
   setup: Setup;
+  distractors?: Distractors;
   size: number;
   task: string;
   run: number;
@@ -44,16 +45,17 @@ const DEFAULT_SIZES = "6,30,100";
 const TIMEOUT_MS = 10 * 60 * 1000;
 const RESULTS_DIR = fromRoot("evals/results");
 const USAGE =
-  "Usage: pnpm evals:disclosure [--sizes 6,30,100] [--runs <n>] [--concurrency <n>] [--model <id>] [--resume <file.json>] [task-id...]";
+  "Usage: pnpm evals:disclosure [--sizes 6,30,100] [--distractors unrelated|lookalike] [--runs <n>] [--concurrency <n>] [--model <id>] [--resume <file.json>] [task-id...]";
 
 const { model = DEFAULT_MODEL, values, positional } = parseAgentOptions(process.argv.slice(2));
 const sizes = (values.sizes ?? DEFAULT_SIZES).split(",").map(Number);
+const distractors = (values.distractors ?? "unrelated") as Distractors;
 const runs = positiveInteger(values.runs, 5, "runs");
 const concurrency = positiveInteger(values.concurrency, 4, "concurrency");
 const requested = positional.length ? positional : DEFAULT_TASKS;
 const tasks = loadTasks().filter((task) => requested.includes(task.id));
 
-if (tasks.length === 0 || sizes.some((size) => !Number.isInteger(size) || size < 6 || size > MAX_SIZE)) {
+if (tasks.length === 0 || !DISTRACTORS.includes(distractors) || sizes.some((size) => !Number.isInteger(size) || size < 6 || size > MAX_SIZE)) {
   console.error(`${USAGE}\nSizes go from 6 to ${MAX_SIZE}.`);
   process.exit(2);
 }
@@ -138,7 +140,7 @@ function imports(source: string): string[] {
 
 async function runOne(task: Task, setup: Setup, size: number, run: number): Promise<DisclosureRun> {
   const workspace = createWorkspace("full");
-  applySetup(workspace, setup, size);
+  applySetup(workspace, setup, size, distractors);
   const docsDir = join(workspace, "node_modules/@acme/ds/docs/components");
   const exported = JSON.parse(readFileSync(join(workspace, "node_modules/@acme/ds/data/exports.json"), "utf8")).exports;
   const components: string[] = exported.filter((entry: { kind: string }) => entry.kind === "component").map((entry: { name: string }) => entry.name);
@@ -157,6 +159,7 @@ async function runOne(task: Task, setup: Setup, size: number, run: number): Prom
   const retrieved = stream.loads.flatMap((load) => load.components);
   return {
     setup,
+    distractors,
     size,
     task: task.id,
     run,
@@ -178,6 +181,8 @@ const table = (header: string[], rows: string[][]) =>
 
 function summarize(results: DisclosureRun[]): string {
   const ratio = tokensPerChar(results);
+  const measured = new Set(results.map((result) => result.size)).size > 1;
+  const lookalikes = results.some((result) => result.distractors === "lookalike");
   const tokens = (run: DisclosureRun, names: string[]) => Math.round(names.reduce((sum, name) => sum + run.docChars[name], 0) * ratio);
   const unused = (run: DisclosureRun) => run.loadedComponents.filter((name) => !run.usedComponents.includes(name));
   const cells = [...new Set(results.map((result) => result.size))]
@@ -200,13 +205,14 @@ function summarize(results: DisclosureRun[]): string {
     ]),
   );
   const outcome = table(
-    ["Components", "Setup", "Component docs loaded", "Component docs used", "Unused doc tokens (estimate)", "Passed ds check", "Passed check and intent"],
+    ["Components", "Setup", "Component docs loaded", "Component docs used", "Unused doc tokens (estimate)", "Runs using a look-alike", "Passed ds check", "Passed check and intent"],
     cells.map((cell) => [
       String(cell.size),
       cell.setup,
       mid(cell, (r) => r.loadedComponents.length),
       mid(cell, (r) => r.usedComponents.length),
       mid(cell, (r) => tokens(r, unused(r))),
+      count(cell, (r) => r.usedComponents.some((name) => LOOKALIKE_NAMES.includes(name))),
       count(cell, (r) => r.checkPassed),
       count(cell, (r) => r.passed),
     ]),
@@ -230,8 +236,10 @@ function summarize(results: DisclosureRun[]): string {
       `- Claude CLI: ${execFileSync(config.agent.command, ["--version"], { encoding: "utf8" }).trim()}`,
       `- Context window reported by the CLI: ${[...new Set(results.map((r) => r.contextWindow))].join(", ")}`,
       `- Runs: ${results.length}`,
-      `- Components beyond the real six are synthetic docs that no task needs.`,
-      `- Token estimates for docs use ${ratio.toFixed(3)} tokens per character, measured from first turn context.`,
+      lookalikes
+        ? `- Components beyond the real six are synthetic. Up to ${LOOKALIKE_NAMES.length} look like a real one but have a purpose no task needs. The rest are unrelated.`
+        : "- Components beyond the real six are synthetic docs that no task needs.",
+      `- Token estimates for docs use ${ratio.toFixed(3)} tokens per character, ${measured ? "measured from first turn context" : "as measured in the three-size run"}.`,
       "- Numbers are medians except cost per run, which is the mean.",
     ].join("\n"),
     `## Context\n\n${context}`,
@@ -242,8 +250,9 @@ function summarize(results: DisclosureRun[]): string {
 }
 
 const date = new Date().toISOString().slice(0, 10);
-let name = `${date}-disclosure`;
-for (let number = 2; !values.resume && existsSync(`${RESULTS_DIR}/${name}.json`); number++) name = `${date}-disclosure-${number}`;
+const baseName = `${date}-disclosure${distractors === "lookalike" ? "-lookalike" : ""}`;
+let name = baseName;
+for (let number = 2; !values.resume && existsSync(`${RESULTS_DIR}/${name}.json`); number++) name = `${baseName}-${number}`;
 const file = values.resume ? fromRoot(values.resume) : `${RESULTS_DIR}/${name}.json`;
 const results: DisclosureRun[] = values.resume ? JSON.parse(readFileSync(file, "utf8")).results : [];
 const harnessSha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();

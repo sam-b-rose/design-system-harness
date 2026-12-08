@@ -3,6 +3,61 @@ import { join } from "node:path";
 
 export const SETUPS = ["upfront", "ondemand"] as const;
 export type Setup = (typeof SETUPS)[number];
+export const DISTRACTORS = ["unrelated", "lookalike"] as const;
+export type Distractors = (typeof DISTRACTORS)[number];
+
+const LOOKALIKES: Record<string, [name: string, purpose: string][]> = {
+  Alert: [
+    ["Banner", "a site-wide announcement pinned above the app bar, such as planned maintenance"],
+    ["Toast", "a transient notice in a screen corner that dismisses itself"],
+    ["Callout", "an editorial tip inside a long help article"],
+    ["Snackbar", "an undo prompt after a swipe action on touch devices"],
+    ["Notification", "an entry in the notification center inbox"],
+    ["SystemMessage", "an automated message inside a chat thread"],
+  ],
+  Button: [
+    ["IconButton", "a toolbar action shown as an icon with no visible text"],
+    ["ActionButton", "the floating action button on small touch screens"],
+    ["SplitButton", "a default action joined to a menu of variants"],
+    ["ToggleButton", "an on or off formatting control in an editor toolbar"],
+    ["LinkButton", "a call to action on a marketing page that opens an external site"],
+    ["LoadingButton", "a long-running export that reports its progress"],
+  ],
+  Card: [
+    ["Panel", "a docked inspector region in a desktop style app frame"],
+    ["Tile", "a clickable thumbnail in a media gallery"],
+    ["Surface", "the backdrop layer behind a modal dialog"],
+    ["Well", "an inset area for read-only log output"],
+    ["Widget", "a draggable block on a customizable analytics dashboard"],
+    ["Sheet", "a printable page in a document preview"],
+  ],
+  Heading: [
+    ["Title", "the hero headline on a marketing landing page"],
+    ["PageHeader", "the app frame header with breadcrumbs and an account menu"],
+    ["SectionHeader", "a sticky group label inside a long scrolling list"],
+    ["Headline", "an article headline in a news feed"],
+    ["Subheading", "a byline under an article headline"],
+    ["Caption", "a label under an image or chart"],
+  ],
+  Stack: [
+    ["Row", "a record inside a data table"],
+    ["Column", "a column definition inside a data table"],
+    ["Group", "a set of related radio options"],
+    ["Cluster", "grouped pins on a map"],
+    ["Inline", "a keyboard shortcut hint within a sentence"],
+    ["Layout", "the application frame with sidebar and content regions"],
+  ],
+  TextField: [
+    ["TextArea", "multi-line comments and descriptions"],
+    ["SearchField", "filtering a list as the user types"],
+    ["NumberField", "numeric quantities with stepper arrows"],
+    ["Input", "inline editing inside a table cell"],
+    ["TextInput", "the message composer in a chat window"],
+    ["FormField", "a read-only label and value pair on a record page"],
+  ],
+};
+
+export const LOOKALIKE_NAMES = Object.values(LOOKALIKES).flatMap((entries) => entries.map(([name]) => name));
 
 const SYNTHETIC: [name: string, purpose: string][] = [
   ["DatePicker", "a calendar date"], ["TimePicker", "a time of day"], ["DateRangePicker", "a start and end date"],
@@ -112,19 +167,68 @@ function replaceOnce(text: string, search: string | RegExp, replacement: string)
   return changed;
 }
 
-function pad(workspace: string, size: number): void {
-  const added = SYNTHETIC.slice(0, size - 6);
-  if (added.length === 0) return;
-  const ds = join(workspace, "node_modules/@acme/ds");
+interface Added {
+  name: string;
+  summary: string;
+  body: string;
+  aliasOf?: string;
+}
 
-  for (const [name, purpose] of added) {
-    writeFileSync(join(ds, `docs/components/${name.toLowerCase()}.md`), `${HEADER}\n\n${doc(name, purpose)}`);
+function lookalikeDoc(ds: string, base: string, name: string, purpose: string): Added {
+  const sentence = `${purpose[0].toUpperCase()}${purpose.slice(1)}.`;
+  const slug = name.toLowerCase();
+  const real = readFileSync(join(ds, `docs/components/${base.toLowerCase()}.md`), "utf8")
+    .replace(`${HEADER}\n\n`, "")
+    .replace(new RegExp(`\\b${base}\\b`, "g"), name)
+    .replace(/^(# .*\n\n).*\n/, `$1${sentence}\n`);
+  const body = `${real.slice(0, real.indexOf("## Usage"))}## Usage
+
+Use \`${name}\` only for ${purpose}. For anything else, use \`${base}\`.
+
+## Do
+
+- \`${slug}/scope\` Use \`${name}\` only for ${purpose}.
+- \`${slug}/standalone\` Write its content so it makes sense out of context.
+
+## Don't
+
+- \`${slug}/not-general\` Don't use \`${name}\` where \`${base}\` fits.
+- \`${slug}/no-style-props\` Don't pass \`style\` or \`className\`. \`${name}\` does not accept them.
+`;
+  return { name, summary: sentence, body, aliasOf: base };
+}
+
+function distractorDocs(ds: string, distractors: Distractors): Added[] {
+  const unrelated = SYNTHETIC.map(([name, purpose]) => ({ name, summary: summary(purpose), body: doc(name, purpose) }));
+  if (distractors === "unrelated") return unrelated;
+  const lookalikes = Object.entries(LOOKALIKES).flatMap(([base, entries]) =>
+    entries.map(([name, purpose]) => lookalikeDoc(ds, base, name, purpose)),
+  );
+  return [...lookalikes, ...unrelated];
+}
+
+function exportAliases(ds: string, added: Added[]): void {
+  const lines = added
+    .filter((entry) => entry.aliasOf)
+    .map((entry) => `export { ${entry.aliasOf} as ${entry.name} } from "./components/${entry.aliasOf}/${entry.aliasOf}.js";\n`)
+    .join("");
+  for (const file of ["dist/index.js", "dist/index.d.ts"]) edit(join(ds, file), (text) => `${text}${lines}`);
+}
+
+function pad(workspace: string, size: number, distractors: Distractors): void {
+  const ds = join(workspace, "node_modules/@acme/ds");
+  const added = distractorDocs(ds, distractors).slice(0, size - 6);
+  if (added.length === 0) return;
+
+  for (const { name, body } of added) {
+    writeFileSync(join(ds, `docs/components/${name.toLowerCase()}.md`), `${HEADER}\n\n${body}`);
   }
+  exportAliases(ds, added);
 
   let names: string[] = [];
   edit(join(ds, "data/exports.json"), (text) => {
     const data = JSON.parse(text);
-    data.exports.push(...added.map(([name]) => ({ name, kind: "component" })));
+    data.exports.push(...added.map(({ name }) => ({ name, kind: "component" })));
     data.exports.sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name));
     names = data.exports.filter((entry: { kind: string }) => entry.kind === "component").map((entry: { name: string }) => entry.name);
     return `${JSON.stringify(data, null, 2)}\n`;
@@ -134,13 +238,13 @@ function pad(workspace: string, size: number): void {
   writeFileSync(join(ds, "docs/llms-components.txt"), `${HEADER}\n\n${bodies.join("\n")}`);
 
   edit(join(ds, "docs/llms.txt"), (text) => {
-    const bullets = added.map(([name, purpose]) => `- [${name}](components/${name.toLowerCase()}.md): ${summary(purpose)}`).join("\n");
+    const bullets = added.map((entry) => `- [${entry.name}](components/${entry.name.toLowerCase()}.md): ${entry.summary}`).join("\n");
     const listed = replaceOnce(text, "\n\n## Exports", `\n${bullets}\n\n## Exports`);
     return replaceOnce(listed, /- Components: .*/, `- Components: ${names.map((name) => `\`${name}\``).join(", ")}`);
   });
 
   edit(join(workspace, ".claude/skills/build-ui/references/components.md"), (text) => {
-    const sections = added.map(([name, purpose]) => `### ${name}\n\n${summary(purpose)} Read its docs: \`ds docs get ${name}\`\n\n`).join("");
+    const sections = added.map((entry) => `### ${entry.name}\n\n${entry.summary} Read its docs: \`ds docs get ${entry.name}\`\n\n`).join("");
     return replaceOnce(text, "### Other exports", `${sections}### Other exports`);
   });
 }
@@ -167,7 +271,7 @@ function inlineDocs(workspace: string): void {
   rmSync(join(workspace, ".claude/skills"), { recursive: true });
 }
 
-export function applySetup(workspace: string, setup: Setup, size: number): void {
-  pad(workspace, size);
+export function applySetup(workspace: string, setup: Setup, size: number, distractors: Distractors = "unrelated"): void {
+  pad(workspace, size, distractors);
   if (setup === "upfront") inlineDocs(workspace);
 }
