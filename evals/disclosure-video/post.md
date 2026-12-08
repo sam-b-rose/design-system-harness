@@ -1,39 +1,32 @@
-Does your design system need progressive disclosure for AI agents?
+You measure your bundle size so users don't download bytes they don't need.
 
-At 6 components, I couldn't measure a difference.
-At 100, it was the difference between 26k and 88k tokens of context.
+Do you measure what your agent loads before it even reads your request?
 
-I gave an agent the same UI tasks and the same docs, delivered two ways:
+Matt Pocock puts the problem well in his guide to AGENTS.md:
 
-→ Up front: every component doc pasted into AGENTS.md
-→ On demand: a short AGENTS.md that tells it where to look
+"Every token in your AGENTS.md file gets loaded on every single request, regardless of whether it's relevant."
 
-The difference is all in that one file. Going to up front at 100 components removed 9 lines and added 5,276:
+His fix is progressive disclosure: "give the agent only what it needs right now, and point it to other resources when needed."
 
-- Run `pnpm ds docs get <Component>` before using a component.
-+ (every component doc, pasted in)
+I wanted to know what that's worth for a design system. I gave an agent the same UI tasks and docs two ways: every component doc pasted into AGENTS.md, or a short AGENTS.md that says where to look.
 
-Median peak context:
+At 100 components:
+• Peak context: 88k vs 26k tokens
+• Input tokens per task: 597k vs 165k, because the docs ride along on every turn
+• Cost: about 3x
 
-• 6 components: 25k vs 25k
-• 30 components: 41k vs 25k
-• 100 components: 88k vs 26k
+At 6 components, peak context was the same. This starts to matter as your library grows.
 
-At 100 components, loading everything up front also cost about 3x as much per run. The task needed about 4 of those docs.
+So I built a context map: a bundle analyzer for your agent's context. It shows what loads on the first turn and what the agent only reaches if it needs it. For those two setups:
 
-Then I tried to trip it up with 36 look-alikes (Banner, Toast, Panel...) that share props and examples with real components.
+• Everything up front: ~66,000 tokens from your files before any work
+• Progressive: ~850
 
-Neither setup used one in 30 runs each. On demand did open some to check, which grew its peak to 31k. Up front was still at 85k.
+pnpm context-map path/to/your/project
 
-What I couldn't show: better UI. Pass rates were 34 vs 35 of 45 with unrelated components, and 24 vs 28 of 30 with look-alikes. That last gap is too small to separate from chance. This is about context and cost.
+He also warns that a bloated file can confuse an agent. I couldn't show that. Pass rates showed no difference I could separate from chance, even after adding 36 look-alike components. In my tests this was about context and cost.
 
-Fine print:
-• 150 runs on Claude Haiku 5.5, across 3 tasks
-• Only 6 components are real. The other 94 are templated or copied docs for things no task needed
-• Every look-alike's docs said what it was for and pointed back to the real component. A messier library could do worse
-• Nothing came close to filling Haiku's 1M token window
-• In the video, each bar is 10k tokens and grey is everything that isn't a component doc. It shows one typical run
+Fine print: 150 runs on Claude Haiku 5.5 across 3 tasks. Only 6 of the 100 components are real. The context map reads files without running anything, so its token counts are estimates.
 
-If your design system is small, inline it and move on. If it's growing, give your agent a map instead of the whole library.
-
-Code and results: <add link>
+Matt's guide: https://www.aihero.dev/a-complete-guide-to-agents-md#use-progressive-disclosure
+Code and results: https://github.com/sam-b-rose/design-system-harness
