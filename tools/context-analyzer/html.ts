@@ -1,5 +1,5 @@
 import { basename, dirname } from "node:path";
-import { loadingTree, mixedAgents, type Analysis, type Item, type Section } from "./analyze";
+import { loadingTree, notes, type Analysis, type Item, type Section } from "./analyze";
 
 interface Cell {
   label: string;
@@ -184,7 +184,7 @@ export function html(analysis: Analysis, ratio: number): string {
 </div>
 <div class="bar"><div style="width:${share(first)}%"></div><div style="width:${share(later)}%"></div></div>
 <p>Token counts are estimates at ${ratio} tokens per character. The agent's own system prompt, tools and user-level files are not included.</p>
-<p>${escape(mixedAgents(analysis) ?? "")}</p>
+${notes(analysis).map((note) => `<p>${escape(note)}</p>`).join("")}
 <h2 class="red">always loaded</h2>
 ${map(always, 480)}
 <table class="sized">${alwaysRows}</table>

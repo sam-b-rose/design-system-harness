@@ -16,16 +16,18 @@
 ## 2. Your AGENTS.md is a bundle
 - Matt Pocock's guide: "Every token in your AGENTS.md file gets loaded on every single request, regardless of whether it's relevant."
 - Progressive disclosure: "give the agent only what it needs right now, and point it to other resources when needed."
-- Show the change, at 100 components: 9 lines removed, 5,276 added.
+- Show the change to AGENTS.md, from on demand to up front at 100 components: 9 lines removed, 5,276 added.
 
 ## 3. How I measured it
 - Same tasks and docs, two deliveries: up front, or on demand.
-- 6, 30 and 100 components. Only 6 are real.
-- 3 tasks, 5 runs each, Claude Haiku 5.5.
+- Round one: 6, 30 and 100 components, 3 tasks, 5 runs each (90 runs).
+- Round two: 100 components including look-alikes, 3 tasks, 10 runs each (60 runs).
+- Only 6 components are real.
+- Claude Code with Claude Haiku 5.5.
 - Recorded context on every turn and every file the agent opened.
 
 ## 4. Why care: every consumer pays for your tokens
-- **Visual:** the video.
+- **Visual:** the video. It shows one typical run (89k vs 26k); the table is across runs.
 
 | Components | Peak context, up front / on demand | Cost per run |
 | --- | --- | --- |
@@ -33,12 +35,13 @@
 | 30 | 41k / 25k | $0.010 / $0.007 |
 | 100 | 88k / 26k | $0.023 / $0.007 |
 
+- Peak context is the median run.
 - At 6 components there's nothing to save. Say so early.
 - The docs ride along on every turn: 597k vs 165k input tokens per task at 100.
 - Honest scale: Haiku's window is 1M tokens. This is about cost, not running out of room.
 
 ## 5. Why care: cheaper models become an option
-- A separate, earlier test of the whole harness, not progressive disclosure alone.
+- A separate, earlier test of the whole harness, not progressive disclosure alone: 8 tasks, 5 runs each, 6 components.
 
 | Model | Without the harness | With it |
 | --- | --- | --- |
@@ -51,22 +54,28 @@
 
 ## 6. Why care: you see your system the way an agent does
 - I added 36 look-alikes (Banner, Toast, Panel). No run used one, in either setup.
-- On demand opened them to check: peak context rose from 26k to 31k.
-- One task asked for muted helper text. In 20 of 25 on-demand runs the agent searched for it. There's no text component.
+- 29 of 30 on-demand runs opened at least one to check. Median peak was 31k, against 26k in round one.
+- One task asked for muted helper text. In 20 of that task's 25 on-demand runs the agent searched for it. There's no text component.
 - Point: what an agent searches for and rejects is feedback on your system.
 
 ## 7. What it didn't do
 - No better UI that I could separate from chance: 34 vs 35 of 45, then 24 vs 28 of 30 with look-alikes.
-- The guide's warning that bloat confuses agents didn't show up here.
+- The guide also warns that a bloated AGENTS.md confuses agents. That didn't show up in my 3 tasks.
 - The look-alike docs all pointed back to the real component. A messier library could do worse.
 
 ## 8. Measure yours
-- `pnpm context-analyzer path/to/your/project`
+- From a clone of the repo: `pnpm context-analyzer path/to/your/project`
+- Reads Claude Code, Cursor, Copilot, Gemini CLI and AGENTS.md files.
 - **Visual:** the two reports side by side.
 - At 100 components: ~66,000 tokens at the first turn up front, ~850 on demand.
+- Try both: `pnpm context-analyzer playground`, then again after `git switch demo/up-front`.
+- In Claude Code, check with `/context`: playground/AGENTS.md is 697 tokens on demand, 66.1k up front.
+- Codex limits project instructions to 32 KiB by default. The up-front file is about 160 KB, so Codex may not read all of it. The analyzer warns about this. Not tested in Codex.
 - It shows what an agent could load, not what it did. Counts are estimates.
 
 ## 9. What to do this week
+Suggestions, not tested.
+
 - Run it and find your largest always-loaded section.
 - Keep AGENTS.md to rules and pointers.
 - Give the agent one way to fetch one component's docs.
@@ -75,4 +84,10 @@
 ## 10. Fine print and links
 - Synthetic components are templated or copied, with purposes no task needed.
 - Small sample: 3 tasks, one model for the disclosure test.
-- Links: Matt Pocock's guide, the results, the repo.
+- Everything was measured in Claude Code. Other agents load files differently.
+- Links: [Matt Pocock's guide](https://www.aihero.dev/a-complete-guide-to-agents-md#use-progressive-disclosure), [Codex AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md), the results, the repo.
+
+## Before publishing (not part of the post)
+- Push and merge the experiment branch, so the repo link shows the results and the analyzer.
+- Push demo/up-front, or drop the "try both" step.
+- Take the report and `/context` screenshots. Crop personal paths.

@@ -50,6 +50,7 @@ const AGENTS: [pattern: RegExp, agent: string][] = [
   [/^GEMINI\.md$/, "Gemini CLI"],
   [/^AGENTS\.md$/, "AGENTS.md"],
 ];
+const CODEX_LIMIT_BYTES = 32 * 1024;
 const DOC = /(\.(md|mdx|mdc|txt)|\.cursorrules)$/i;
 const LINK = /\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|^\s*\[[^\]^]+\]:\s*<?([^\s>]+)/gm;
 const MENTION = /(?<![\w@./~-])(?:~\/|\.{1,2}\/)*[\w.@-]*(?:\/[\w.@-]+)*\.[A-Za-z][A-Za-z0-9]{0,7}(?![\w/-])/g;
@@ -346,10 +347,16 @@ export function analyze(directory: string): Analysis {
   };
 }
 
-export function mixedAgents({ always }: Analysis): string | undefined {
+export function notes({ always }: Analysis): string[] {
+  const list: string[] = [];
   const found = new Set(always.flatMap((item) => AGENTS.find(([pattern]) => pattern.test(item.path))?.[1] ?? []));
-  if (found.size < 2) return;
-  return `Files for different agents are here (${[...found].join(", ")}). Not every agent loads all of them, so the total can be more than yours sees.`;
+  if (found.size > 1) {
+    list.push(`Files for different agents are here (${[...found].join(", ")}). Not every agent loads all of them, so the total can be more than yours sees.`);
+  }
+  if (always.some((item) => item.path === "AGENTS.md" && item.bytes > CODEX_LIMIT_BYTES)) {
+    list.push("AGENTS.md is over 32 KiB, Codex's default limit for project instructions, so Codex may not read all of it.");
+  }
+  return list;
 }
 
 export interface Row {

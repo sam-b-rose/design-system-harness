@@ -26,7 +26,7 @@ At 100 components, my files cost ~66,000 tokens up front and ~850 with progressi
 
 What progressive disclosure didn't do in my tests: produce better UI. Pass rates showed no difference I could separate from chance.
 
-Fine print: the disclosure test was 150 runs on Haiku across 3 tasks, with only 6 of the 100 components real. The model comparison was a separate test: 8 tasks, 5 runs each, 6 components. The analyzer's token counts are estimates.
+Fine print: the disclosure test was 150 runs on Haiku across 3 tasks, with only 6 of the 100 components real. The model comparison was a separate test: 8 tasks, 5 runs each, 6 components. The analyzer's token counts are estimates. Everything was measured in Claude Code; other agents load files differently.
 
 Matt's guide: https://www.aihero.dev/a-complete-guide-to-agents-md#use-progressive-disclosure
 Code and results: https://github.com/sam-b-rose/design-system-harness

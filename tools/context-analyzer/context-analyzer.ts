@@ -1,7 +1,7 @@
 import { statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { analyze, loadingTree, mixedAgents, type Analysis, type Item, type Section } from "./analyze";
+import { analyze, loadingTree, notes, type Analysis, type Item, type Section } from "./analyze";
 import { html } from "./html";
 
 const LARGE_FILE_TOKENS = 2000;
@@ -44,8 +44,7 @@ function summary(analysis: Analysis, ratio: number): string {
     if (tokens(item.chars) >= LARGE_FILE_TOKENS) out.push(...headingLines(item.sections ?? [], count));
   }
   if (analysis.always.length === 0) out.push("  Nothing: no instruction files, rules or skills that this tool knows about.");
-  const mixed = mixedAgents(analysis);
-  if (mixed) out.push("", `  ${mixed}`);
+  for (const note of notes(analysis)) out.push("", `  ${note}`);
 
   out.push("", title("ON DEMAND, only if the agent follows a pointer:", analysis.demand, ` in ${analysis.demand.length} files, if it read them all`));
   for (const { prefix, label, item, chars, bytes } of loadingTree(analysis, true)) {
