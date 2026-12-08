@@ -24,7 +24,8 @@
     "packages",
     "scripts",
     "tests",
-    "evals"
+    "evals",
+    "tools"
   ],
   "exclude": [
     "node_modules",

@@ -19,14 +19,28 @@ const x = document.getElementById("stage").getContext("2d");
 const C = { bg: "#0a0e11", ink: "#c9d1d9", mute: "#6e7681", wall: "#4a525b", empty: "#1c2228",
   base: "#3d4752", used: "#58a6ff", waste: "#f85149", amber: "#d29922" };
 const BARS = 20, PER_BAR = 10000, PITCH = 31, BAR = 23, TOP = 244, W = 400;
-const DURATION = 15, LOAD = 2, WORK = 5.5, REVEAL = 10.5, HOLD = 11.5;
+const DURATION = 15, DIMMED = 0.3;
+const CAPTIONS = [
+  [0, "same task, same docs", C.ink],
+  [2, "one loads everything up front", C.ink],
+  [5.5, "the other reads as it goes", C.ink],
+  [10.5, "load only what the task needs", C.amber],
+];
 
 const { upfront, ondemand, size } = window.DATA;
 const start = { context: ondemand[0].context, used: 0, unused: 0 };
 const turns = Math.max(upfront.length, ondemand.length);
 const clamp = (value) => Math.min(1, Math.max(0, value));
+const ease = (value) => (1 - Math.cos(Math.PI * clamp(value))) / 2;
+const ramp = (time, from, to) => ease((time - from) / (to - from));
 const mix = (from, to, amount) =>
   Object.fromEntries(Object.keys(from).map((key) => [key, from[key] + (to[key] - from[key]) * amount]));
+
+function blend(from, to, amount) {
+  const channel = (color, index) => parseInt(color.slice(1 + index * 2, 3 + index * 2), 16);
+  const channels = [0, 1, 2].map((i) => Math.round(channel(from, i) + (channel(to, i) - channel(from, i)) * amount));
+  return `rgb(${channels.join(",")})`;
+}
 
 function text(value, px, py, size, color, align = "left") {
   x.font = `${size}px Menlo, monospace`;
@@ -62,44 +76,53 @@ function vessel(px, segments) {
 }
 
 function stateAt(side, time) {
-  if (time < LOAD) return start;
-  if (time < WORK) {
-    if (side === ondemand) return start;
-    return mix(start, upfront[0], Math.floor(clamp((time - LOAD) / (WORK - LOAD - 0.8)) * 24) / 24);
-  }
-  const turn = Math.floor(clamp((time - WORK) / (REVEAL - WORK - 0.4)) * (turns - 1));
-  return side[Math.min(turn, side.length - 1)];
+  if (time < 5.8) return side === upfront ? mix(start, upfront[0], ramp(time, 2.5, 4.9)) : start;
+  const position = clamp((time - 5.8) / 4.2) * (turns - 1);
+  const turn = Math.floor(position);
+  const at = (index) => side[Math.min(index, side.length - 1)];
+  return mix(at(turn), at(turn + 1), ease(position - turn));
+}
+
+function focus(side, time) {
+  const away =
+    side === upfront
+      ? ramp(time, 5.3, 6) - ramp(time, 10.2, 10.9)
+      : ramp(time, 1.9, 2.6) - ramp(time, 5.3, 6) + ramp(time, 10.2, 10.9) - ramp(time, 12.7, 13.5);
+  return 1 - (1 - DIMMED) * away;
 }
 
 function draw(time) {
+  x.globalAlpha = 1;
   x.fillStyle = C.bg;
   x.fillRect(0, 0, 1080, 1080);
 
-  const [caption, color] =
-    time < LOAD ? ["same task, same docs", C.ink]
-    : time < WORK ? ["one loads everything up front", C.ink]
-    : time < REVEAL ? ["the other reads as it goes", C.ink]
-    : ["load only what the task needs", C.amber];
-  text(caption, 80, 106, 44, color);
-
-  const flipped = clamp((time - REVEAL) / (HOLD - REVEAL));
-  [["up front", 80, upfront, C.waste], ["on demand", 600, ondemand, C.used]].forEach(([label, px, side, verdict]) => {
-    const { context, used, unused } = stateAt(side, time);
-    const red = unused * (side === upfront ? Math.floor(flipped * 8) / 8 : 0);
-    const base = context - used - unused;
-    text(label, px, 198, 32, C.mute);
-    vessel(px, [[C.base, base], [C.used, used], [C.used, unused - red], [C.waste, red]]);
-    text(`${Math.round(context / 1000)}k`, px, 976, 96, time < REVEAL ? C.ink : verdict);
+  CAPTIONS.forEach(([from, caption, color], index) => {
+    const next = CAPTIONS[index + 1]?.[0] ?? DURATION + 1;
+    const arrived = index === 0 ? 1 : ramp(time, from, from + 0.45);
+    x.globalAlpha = arrived * (1 - ramp(time, next - 0.35, next));
+    if (x.globalAlpha > 0) text(caption, 80, 106, 44, color);
   });
 
-  if (time >= HOLD) {
-    const peak = upfront[Math.min(turns, upfront.length) - 1].context;
+  const reddened = ramp(time, 10.9, 12.1);
+  [["up front", 80, upfront, C.waste], ["on demand", 600, ondemand, C.used]].forEach(([label, px, side, verdict]) => {
+    const { context, used, unused } = stateAt(side, time);
+    const unusedColor = side === upfront ? blend(C.used, C.waste, reddened) : C.used;
+    x.globalAlpha = focus(side, time);
+    text(label, px, 198, 32, C.mute);
+    vessel(px, [[C.base, context - used - unused], [C.used, used], [unusedColor, unused]]);
+    text(`${Math.round(context / 1000)}k`, px, 976, 96, blend(C.ink, verdict, reddened));
+  });
+
+  const peak = upfront[upfront.length - 1].context;
+  x.globalAlpha = ramp(time, 11.7, 12.5);
+  if (x.globalAlpha > 0) {
     const y = TOP + (BARS - Math.ceil(peak / PER_BAR)) * PITCH - 24;
     x.fillStyle = C.bg;
     x.fillRect(180, y - 28, 200, 38);
     text("never used", 280, y, 30, C.waste, "center");
   }
 
+  x.globalAlpha = 1;
   text(`claude haiku 5.5 · ${size} components, ${size - 6} synthetic`, 1000, 1048, 20, C.mute, "right");
 }
 
