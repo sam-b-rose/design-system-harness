@@ -20,6 +20,8 @@ One task asked for a line of muted helper text. In 20 of 25 on-demand runs, the 
 
 To measure the first one, I built a context analyzer, like a bundle analyzer for your agent's context. It shows what loads on the first turn and what the agent only reaches if it needs it.
 
+From a clone of the repo:
+
 pnpm context-analyzer path/to/your/project
 
 At 100 components, my files cost ~66,000 tokens up front and ~850 with progressive disclosure, before any work.
