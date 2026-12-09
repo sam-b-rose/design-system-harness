@@ -16,16 +16,18 @@
 ## 2. Your AGENTS.md is a bundle
 - Matt Pocock's guide: "Every token in your AGENTS.md file gets loaded on every single request, regardless of whether it's relevant."
 - Progressive disclosure: "give the agent only what it needs right now, and point it to other resources when needed."
-- Show the change to AGENTS.md, from on demand to up front at 100 components: 9 lines removed, 5,276 added.
+- Show the change to AGENTS.md at 100 components: two `@` import lines add ~66k tokens to the first turn of every session.
 - **Visual:** `assets/agents-md-diff.png`
+- Telling the agent to "read all the docs" isn't the same. It read in pages, and only 6 of 9 runs got all 100, at about 3x the cost.
 
 ## 3. How I measured it
-- Same tasks and docs, two deliveries: up front, or on demand.
+- Same tasks and docs, two deliveries: up front, pasted into the instructions file, or on demand.
 - Round one: 6, 30 and 100 components, 3 tasks, 5 runs each (90 runs).
 - Round two: 100 components including look-alikes, 3 tasks, 10 runs each (60 runs).
 - Only 6 components are real.
 - Claude Code with Claude Haiku 5.5.
 - Recorded context on every turn and every file the agent opened.
+- A 9-run check of the two-line import matched pasting: same first-turn load and cost. Peak was 93k vs 88k, because the old rules still sent the agent to fetch some docs.
 
 ## 4. Why care: every consumer pays for your tokens
 - **Visual:** `disclosure.mp4`. It shows one typical run (89k vs 26k); the table is across runs.
@@ -82,8 +84,9 @@
 - **Visual:** `assets/reports-side-by-side.png` for the comparison. `assets/report-on-demand.html` can be embedded the same way.
 - At 100 components: ~66,000 tokens at the first turn up front, ~850 on demand.
 - Try both: `pnpm context-analyzer playground`, then again after `git switch demo/up-front`.
-- In Claude Code, check with `/context`: playground/AGENTS.md is 697 tokens on demand, 66.1k up front.
-- Codex limits project instructions to 32 KiB by default. The up-front file is about 160 KB, so Codex may not read all of it. The analyzer warns about this. Not tested in Codex.
+- demo/up-front adds the two lines and a 100-component copy of the docs, since the playground's package has 6.
+- In Claude Code, check with `/context`: playground/AGENTS.md is 697 tokens on demand. Up front, the two imported files add 64.8k and 817.
+- `@` imports work in Claude Code and Gemini CLI. Other agents may not follow them.
 - It shows what an agent could load, not what it did. Counts are estimates.
 
 ## 9. What to do this week
@@ -98,7 +101,7 @@ Suggestions, not tested.
 - Synthetic components are templated or copied, with purposes no task needed.
 - Small sample: 3 tasks, one model for the disclosure test.
 - Everything was measured in Claude Code. Other agents load files differently.
-- Links: [Matt Pocock's guide](https://www.aihero.dev/a-complete-guide-to-agents-md#use-progressive-disclosure), [Codex AGENTS.md guide](https://learn.chatgpt.com/docs/agent-configuration/agents-md), the results, the repo.
+- Links: [Matt Pocock's guide](https://www.aihero.dev/a-complete-guide-to-agents-md#use-progressive-disclosure), the results, the repo.
 
 ## Before publishing (not part of the post)
 - Push and merge the experiment branch, so the repo link shows the results and the analyzer.
