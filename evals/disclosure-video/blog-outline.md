@@ -72,7 +72,14 @@
 - Then the script I used, a context analyzer. From a clone of the repo: `pnpm context-analyzer path/to/an/app`
   - Reads Claude Code, Cursor, Copilot, Gemini CLI and AGENTS.md files.
   - Works best on a single app. It misses AGENTS.md files in sub-packages, skills in `.agents/skills`, and package docs installed higher up in a monorepo.
-- **Visual:** `assets/reports-side-by-side.png`, or `assets/report-up-front.png` and `assets/report-on-demand.png`.
+- **Visual:** the up-front report, embedded, so readers can explore it:
+
+  ```html
+  <iframe src="/path/to/report-up-front.html" title="Context analyzer report, up front"
+          width="100%" height="760" loading="lazy" style="border:0"></iframe>
+  ```
+
+- **Visual:** `assets/reports-side-by-side.png` for the comparison. `assets/report-on-demand.html` can be embedded the same way.
 - At 100 components: ~66,000 tokens at the first turn up front, ~850 on demand.
 - Try both: `pnpm context-analyzer playground`, then again after `git switch demo/up-front`.
 - In Claude Code, check with `/context`: playground/AGENTS.md is 697 tokens on demand, 66.1k up front.
@@ -97,3 +104,4 @@ Suggestions, not tested.
 - Push and merge the experiment branch, so the repo link shows the results and the analyzer.
 - Push demo/up-front, or drop the "try both" step.
 - Take the `/context` screenshots. Crop personal paths.
+- Copy `assets/report-up-front.html` into the blog's static files and set the iframe's `src`.
