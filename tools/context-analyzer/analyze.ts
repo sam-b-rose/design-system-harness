@@ -54,7 +54,7 @@ const CODEX_LIMIT_BYTES = 32 * 1024;
 const DOC = /(\.(md|mdx|mdc|txt)|\.cursorrules)$/i;
 const LINK = /\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|^\s*\[[^\]^]+\]:\s*<?([^\s>]+)/gm;
 const MENTION = /(?<![\w@./~-])(?:~\/|\.{1,2}\/)*[\w.@-]*(?:\/[\w.@-]+)*\.[A-Za-z][A-Za-z0-9]{0,7}(?![\w/-])/g;
-const IMPORT = /(?<=^|\s)@((?:~\/|\.{0,2}\/)?[\w./-]*[\w/-])/gm;
+const IMPORT = /(?<=^|\s)@((?:~\/|\.{0,2}\/)?[\w./@-]*[\w/-])/gm;
 const PACKAGE = /@[a-z0-9][\w.-]*\/[a-z0-9][\w.-]*|(?<=[`"'])[a-z0-9][\w.-]*(?=[`"'/])/g;
 const RUNNERS = new Set(["pnpm", "npm", "npx", "yarn", "bun", "deno", "make", "just", "cargo", "go", "python", "python3", "uv", "bundle", "rake"]);
 const SHELLS = ["", "sh", "bash", "shell", "zsh", "console"];
