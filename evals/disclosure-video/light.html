@@ -11,7 +11,7 @@
 <script src="data.js"></script>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="24" data-width="1920" data-height="1080">
+<div id="root" data-composition-id="main" data-start="0" data-duration="27.5" data-width="1920" data-height="1080">
   <canvas id="stage" width="1920" height="1080"></canvas>
 </div>
 <script>
@@ -19,7 +19,7 @@ const x = document.getElementById("stage").getContext("2d");
 const C = { paper: "#fdfdfd", warm: "#f9f9f7", night: "#101010", ink: "#111111", mute: "#8f8f8f",
   rule: "#b9b9b9", dot: "#dcdcdc", red: "#e2847c", deep: "#a84b4b", white: "#ffffff" };
 const SANS = "Inter, sans-serif", MONO = "Menlo, monospace";
-const DURATION = 24, LEFT = 115, RIGHT = 1805;
+const STORY = 22, PACE = 0.8, DURATION = STORY / PACE, LEFT = 115, RIGHT = 1805;
 
 const { upfront, ondemand, size, docs } = window.DATA;
 const peak = (steps) => `${Math.round(Math.max(...steps.map((step) => step.context)) / 1000)}k`;
@@ -93,7 +93,7 @@ function paint(color) {
 
 function header(time) {
   mono("SAME TASK, ONE TYPICAL RUN EACH", LEFT, 88, time, 5.6, "left", 22);
-  mono(`${size} components, ${size - 6} synthetic`, RIGHT, 88, time, 5.6, "right", 22);
+  mono(`${size} components · Claude Haiku 5.5`, RIGHT, 88, time, 5.6, "right", 22);
 }
 
 function dots(time) {
@@ -181,23 +181,8 @@ function stop(time) {
   x.fillRect(LEFT, 610, measure("every doc.", 180) * ramp(time, 20.1, 20.7), 14);
 }
 
-function end(time) {
-  paint(C.paper);
-  mono("context analyzer", 960, 390, time, 21.4, "center", 42, C.deep);
-  x.globalAlpha = ramp(time, 21.7, 22.2);
-  sans("Measure what your agent loads.", 960, 520, 78, C.ink, "center");
-  x.fillStyle = C.ink;
-  x.globalAlpha = ramp(time, 22.1, 22.6);
-  x.beginPath();
-  x.roundRect(730, 590, 460, 82, 8);
-  x.fill();
-  x.globalAlpha = 1;
-  mono("pnpm context-analyzer", 960, 640, time, 22.1, "center", 28, C.white);
-  mono("from a clone of the repo", 960, 718, time, 22.3, "center", 22);
-  mono(`Claude Code · Claude Haiku 5.5 · ${size} components, ${size - 6} synthetic`, 960, 800, time, 22.5, "center");
-}
-
-function draw(time) {
+function draw(elapsed) {
+  const time = elapsed * PACE;
   x.globalAlpha = 1;
   if (time < 3.2) hook(time);
   else if (time < 5.6) question(time);
@@ -208,11 +193,10 @@ function draw(time) {
     if (time < 11.2) upFront(time);
     else onDemand(time);
   } else if (time < 18.8) compare(time);
-  else if (time < 21.2) stop(time);
-  else end(time);
-  const dark = time < 3.2 || (time >= 18.8 && time < 21.2);
+  else stop(time);
+  const dark = time < 3.2 || time >= 18.8;
   x.fillStyle = dark ? C.white : C.ink;
-  x.fillRect(0, 1074, 1920 * (time / DURATION), 6);
+  x.fillRect(0, 1074, 1920 * (time / STORY), 6);
 }
 
 const clock = { time: 0 };
