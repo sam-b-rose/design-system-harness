@@ -49,3 +49,5 @@ import { Stack } from "@acme/ds";
 <Stack gap="md">...</Stack>
 ```
 <!-- ds:end -->
+@all-docs/llms-components.txt
+@all-docs/llms-tokens.txt
