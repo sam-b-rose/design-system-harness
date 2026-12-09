@@ -65,8 +65,13 @@
 - The look-alike docs all pointed back to the real component. A messier library could do worse.
 
 ## 8. Measure yours
-- From a clone of the repo: `pnpm context-analyzer path/to/your/project`
-- Reads Claude Code, Cursor, Copilot, Gemini CLI and AGENTS.md files.
+- Lead with: use whatever tools work for your agent and system.
+  - Claude Code: `/context`
+  - Gemini CLI: `/memory show` (prints the instructions, not their token count)
+- Check in an app that uses your design system, to see what consumers' agents get.
+- Then the script I used, a context analyzer. From a clone of the repo: `pnpm context-analyzer path/to/an/app`
+  - Reads Claude Code, Cursor, Copilot, Gemini CLI and AGENTS.md files.
+  - Works best on a single app. It misses AGENTS.md files in sub-packages, skills in `.agents/skills`, and package docs installed higher up in a monorepo.
 - **Visual:** `assets/reports-side-by-side.png`, or `assets/report-up-front.png` and `assets/report-on-demand.png`.
 - At 100 components: ~66,000 tokens at the first turn up front, ~850 on demand.
 - Try both: `pnpm context-analyzer playground`, then again after `git switch demo/up-front`.
@@ -77,7 +82,7 @@
 ## 9. What to do this week
 Suggestions, not tested.
 
-- Run it and find your largest always-loaded section.
+- Measure what loads before any work, and find the largest part.
 - Keep AGENTS.md to rules and pointers.
 - Give the agent one way to fetch one component's docs.
 - Read a few session logs and note what it searched for and didn't find.

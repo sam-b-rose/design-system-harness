@@ -18,11 +18,11 @@ In an earlier test of my whole harness (docs, CLI, skills and checks), the small
 
 One task asked for a line of muted helper text. In 20 of 25 on-demand runs, the agent went searching my docs for it. I have no text component. That's a roadmap item nobody filed.
 
-To measure the first one, I built a context analyzer, like a bundle analyzer for your agent's context. It shows what loads on the first turn and what the agent only reaches if it needs it.
+To measure the first one, use whatever tools work for your agent and system. In Claude Code, /context shows what your instruction files take up. In Gemini CLI, /memory show prints the instructions it sends. Check in an app that uses your system, so you see what your consumers' agents get.
 
-From a clone of the repo:
+I also wrote a script, a context analyzer, like a bundle analyzer for agent context. It shows what loads on the first turn and what the agent only reaches if it needs it. You can try it from a clone of the repo; it works best on a single app:
 
-pnpm context-analyzer path/to/your/project
+pnpm context-analyzer path/to/an/app
 
 At 100 components, my files cost ~66,000 tokens up front and ~850 with progressive disclosure, before any work.
 
