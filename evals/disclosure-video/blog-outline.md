@@ -18,6 +18,7 @@
 - Progressive disclosure: "give the agent only what it needs right now, and point it to other resources when needed."
 - Show the change to AGENTS.md at 100 components: two `@` import lines add ~66k tokens to the first turn of every session.
 - **Visual:** `assets/agents-md-diff.png`
+- In a real app, those two lines would point at your package's docs. Here they import a copy with 100 components.
 - Telling the agent to "read all the docs" isn't the same. It read in pages, and only 6 of 9 runs got all 100, at about 3x the cost.
 
 ## 3. How I measured it
