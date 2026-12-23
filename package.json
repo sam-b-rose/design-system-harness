@@ -17,6 +17,8 @@
     "typecheck": "pnpm build:ds && tsc --noEmit && tsc --noEmit -p playground",
     "lint": "pnpm build:ds && ds check && pnpm -C playground ds check",
     "test": "pnpm build:ds && tsx --test tests/*.test.ts",
+    "measure:context": "tsx scripts/measure-context.ts",
+    "measure:treemap": "tsx scripts/context-treemap.ts",
     "evals": "tsx evals/run.ts",
     "evals:compare": "tsx evals/compare.ts",
     "evals:matrix": "tsx evals/matrix.ts"

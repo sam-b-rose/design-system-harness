@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Context window: no harness vs harness</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 32px; color: #1f2937; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #6b7280; margin-bottom: 20px; }
+  .legend { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+  .panels { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  .panel h2 { font-size: 16px; margin: 0 0 6px; }
+  .stats { display: grid; grid-template-columns: repeat(5, auto); gap: 2px 18px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+  .stats b { display: block; font-size: 15px; }
+  .stats small { color: #6b7280; }
+  .map { position: relative; width: 560px; background: #f3f4f6; }
+  .cell { position: absolute; box-sizing: border-box; border: 1px solid #fff; color: #fff; padding: 4px 6px; overflow: hidden; font-size: 12px; }
+  .cell strong { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .delta { margin-top: 24px; padding: 12px 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; max-width: 1150px; }
+  .note { color: #6b7280; margin-top: 12px; max-width: 1150px; }
+</style>
+</head>
+<body>
+<h1>Context window: no harness vs harness</h1>
+<div class="sub" id="sub"></div>
+<div class="legend" id="legend"></div>
+<div class="panels" id="panels"></div>
+<div class="delta" id="delta"></div>
+<div class="note">Both maps use the same scale: area is proportional to tokens, so the taller map is the bigger context. First-turn, final context, turns and cost are measured from the run. Per-file sizes at the first turn are estimated from characters. Each tool call's size is the measured context growth for that turn, split between the turn's calls by size. Hover a block for details.</div>
+<script>
+const DATA = __DATA__;
+const COLORS = { overhead: "#6b7280", project: "#2563eb", read: "#059669", command: "#d97706", write: "#7c3aed", other: "#475569" };
+const NAMES = { overhead: "system prompt, tools, task prompt", project: "project files loaded at first turn", read: "reads and searches", command: "commands", write: "writes and edits", other: "other" };
+const WIDTH = 560;
+const MAX_HEIGHT = 560;
+const format = (number) => Math.round(number).toLocaleString("en-US");
+
+function layout(items, x, y, w, h) {
+  const total = items.reduce((sum, item) => sum + item.tokens, 0);
+  const scale = (w * h) / total;
+  const rects = [];
+  const rest = [...items].sort((a, b) => b.tokens - a.tokens);
+  while (rest.length) {
+    const short = Math.min(w, h);
+    const worstRatio = (row, area) => {
+      const areas = row.map((item) => item.tokens * scale);
+      return Math.max((short * short * Math.max(...areas)) / (area * area), (area * area) / (short * short * Math.min(...areas)));
+    };
+    const row = [];
+    let area = 0;
+    let worst = Infinity;
+    while (rest.length) {
+      const next = rest[0];
+      const ratio = worstRatio([...row, next], area + next.tokens * scale);
+      if (row.length && ratio > worst) break;
+      row.push(next);
+      area += next.tokens * scale;
+      worst = ratio;
+      rest.shift();
+    }
+    const thickness = area / short;
+    let position = 0;
+    for (const item of row) {
+      const length = (item.tokens * scale) / thickness;
+      rects.push(w >= h ? { item, x, y: y + position, w: thickness, h: length } : { item, x: x + position, y, w: length, h: thickness });
+      position += length;
+    }
+    if (w >= h) { x += thickness; w -= thickness; } else { y += thickness; h -= thickness; }
+  }
+  return rects;
+}
+
+const maxTotal = Math.max(...DATA.panels.map((panel) => panel.finalContext));
+document.getElementById("sub").textContent = `Task: ${DATA.task}. Model: ${DATA.model}. One run per setup.`;
+
+document.getElementById("legend").innerHTML = Object.keys(COLORS)
+  .map((group) => `<span><i style="background:${COLORS[group]}"></i>${NAMES[group]}</span>`)
+  .join("");
+
+const panelsEl = document.getElementById("panels");
+for (const panel of DATA.panels) {
+  const el = document.createElement("div");
+  el.className = "panel";
+  const title = panel.variant === "none" ? "No harness" : "With harness";
+  const stats = [
+    ["first turn", format(panel.firstTurn)],
+    ["final context", format(panel.finalContext)],
+    ["turns", panel.turns],
+    ["cost", `$${panel.costUsd.toFixed(4)}`],
+    ["ds check", panel.passed ? "pass" : "fail"],
+  ];
+  el.innerHTML = `<h2>${title}</h2><div class="stats">${stats.map(([name, value]) => `<div><b>${value}</b><small>${name}</small></div>`).join("")}</div>`;
+  const height = Math.round((MAX_HEIGHT * panel.finalContext) / maxTotal);
+  const map = document.createElement("div");
+  map.className = "map";
+  map.style.height = `${height}px`;
+  for (const rect of layout(panel.blocks.filter((block) => block.tokens > 0), 0, 0, WIDTH, height)) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    Object.assign(cell.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px`, background: COLORS[rect.item.group] });
+    cell.title = `${rect.item.label}\n~${format(rect.item.tokens)} tokens\n${rect.item.detail}`;
+    if (rect.w > 70 && rect.h > 32) {
+      const label = document.createElement("strong");
+      label.textContent = rect.item.label;
+      cell.append(label, `~${format(rect.item.tokens)}`);
+    }
+    map.append(cell);
+  }
+  el.append(map);
+  panelsEl.append(el);
+}
+
+const [none, full] = DATA.panels;
+const signed = (number) => `${number >= 0 ? "+" : "−"}${format(Math.abs(number))}`;
+document.getElementById("delta").innerHTML =
+  `<b>Harness vs none:</b> first turn ${signed(full.firstTurn - none.firstTurn)} tokens, final context ${signed(full.finalContext - none.finalContext)}, turns ${signed(full.turns - none.turns)}, cost ${full.costUsd >= none.costUsd ? "+" : "−"}$${Math.abs(full.costUsd - none.costUsd).toFixed(4)}.`;
+</script>
+</body>
+</html>
